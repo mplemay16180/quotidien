@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style id="css">:root{
-  /* Un seul univers, noir et corail, avec le doré et le rose en appoint, sur la mosaïque de ménage. Une colonne, cartes noires à filet corail, barre du bas à deux sections. */
-  --bg:#0c0a0a; --surface:#171312; --line:#3a2a27; --text:#fff3ec; --muted:#cdb2a8; --ink:#160b09;
-  --gold:#f6be50; --orange:#ff7061; --rose:#ff9db0; --ok:#ff7061; --soft:#261c1a;
+  /* Un seul univers, marine et bleu, avec le ciel et la pervenche en appoint, sur la photo de piece lumineuse. Une colonne, cartes marine a filet bleu, barre du bas a deux sections. Les noms --orange/--gold/--rose sont gardes pour ne pas toucher au reste du CSS. */
+  --bg:#0a0f17; --surface:#111a26; --line:#263850; --text:#eef5ff; --muted:#a8bcd4; --ink:#061020;
+  --gold:#8fd3ff; --orange:#4da3ff; --rose:#b4c4ff; --ok:#4da3ff; --soft:#18243a;
   --display:"Young Serif","Iowan Old Style",Georgia,serif;
   --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
   --nav-h:58px;
@@ -21,7 +21,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--bg) var(--fond) 85% center/cover no-repeat}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,10,10,.1),rgba(12,10,10,.55))}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,13,22,.1),rgba(8,13,22,.55))}
 [hidden]{display:none!important}
 main{max-width:620px;margin:0 auto;padding:20px 16px calc(28px + var(--nav-h));display:flex;flex-direction:column;gap:16px}
 h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
@@ -33,7 +33,7 @@ a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-.hero{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 18px;border-radius:26px;background:rgba(12,10,10,.86);border:1px solid var(--line)}
+.hero{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px 18px;border-radius:26px;background:rgba(8,13,22,.86);border:1px solid var(--line)}
 .eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--orange)}
 .eyebrow::first-letter{text-transform:uppercase}
 .sub{color:var(--muted);max-width:46ch}
