@@ -46,7 +46,7 @@ Champs : `id`, `perso` (facultatif, `true` pour une recette maison, jamais retir
 
 ## Notes techniques
 
-- Blocs : `recettes-plus` (en-tête), `<style id="css">` (fond d'écran dans `--recettes-bg`, environ 95 Ko), `<script id="mod">` (`window.MODS.recettes` : `css`, `html`, `init(doc, api)`, monté dans un shadow root sur `#host`), `<script id="app">` (l'hôte : fournit `api.rec()` et `api.save()`).
+- Blocs : `recettes-plus` (en-tête), `<style id="css">` (fond d'écran : `--recettes-bg` pointe vers `recettes/fond.jpg`, une photo de plats), `<script id="mod">` (`window.MODS.recettes` : `css`, `html`, `init(doc, api)`, monté dans un shadow root sur `#host`), `<script id="app">` (l'hôte : fournit `api.rec()` et `api.save()`).
 - Données : `rec = {fav, ok, non, inv, updated}`, clé `recettes-donnees-v1`. `inv` : `stock` (`{id,n,q,u,loc}`, `loc` = `FR`, `CO` ou `GM`), `mat` (`{id,n,q,cap}`), `undo`, `usedKey`, `report`.
 - Ce qui est coché (semaine, épicerie, étapes) : `recettes-etat`. Spéciaux ajoutés : `recettes-speciaux`.
 - Couleurs : `--accent` vaut `#7a1c2b` en clair et `#9c2238` en sombre.
