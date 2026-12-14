@@ -9,7 +9,7 @@ Toutes les tâches de ménage d'un appartement, chacune avec sa fréquence. La p
 - **Aujourd'hui** : routine du jour à cocher ; « À faire maintenant », les plus en retard d'abord, avec un choix de temps (tout, 10, 20 ou 45 min) ; « Plus tard » pour reporter ; « Fait aujourd'hui » pour annuler ; les 7 prochains jours.
 - **Tout le ménage** : toutes les tâches par fréquence. On peut changer une fréquence, marquer « Fait », retirer une tâche, la remettre ou en ajouter une.
 - Trois listes Spotify en haut : Gros ménage (énergique), À tue-tête (classiques à chanter), Rangement doux.
-- Thème noir et corail, doré et rose en appoint ; fond en mosaïque d'objets de ménage.
+- Thème noir et corail, doré et rose en appoint ; fond : photo d'une pièce lumineuse (plante, panier de linges et vaporisateur), cadrée à droite sur le cell.
 
 ## Notes techniques
 
