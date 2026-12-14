@@ -227,7 +227,7 @@ function jourView(){
   if(budget){ var left=budget; shown=dues.filter(function(t){ if(t.m<=left){ left-=t.m; return true; } return false; }); if(!shown.length && dues.length) shown=[dues[0]]; }
   var soon=rest.filter(function(t){ var d=due(t); return state.last[t.id]!==TODAY && d>TODAY && d<=addDays(TODAY,7); }).sort(function(a,b){ return due(a)<due(b)?-1:1; });
   var rOk=routine.filter(function(t){ return state.jour.ok[t.id]; }).length;
-  var h='<header class="hero"><a class="back" href="'+MAISON+'" >Les affaires ↗</a><p class="eyebrow">'+esc(longDate(TODAY))+'</p><h1>Ménage</h1>'
+  var h='<header class="hero"><a class="back" href="../" >← Quotidien</a><p class="eyebrow">'+esc(longDate(TODAY))+'</p><h1>Ménage</h1>'
     + '<p class="sub">'+(dues.length ? dues.length+' tâche'+(dues.length>1?"s":"")+' à faire, environ '+mins(total)+' en tout. Un peu à la fois, ça compte.' : 'Rien en retard. La maison te dit merci.')+'</p></header>';
   h+='<section aria-label="Musique"><div class="music">'+MUSIQUE.map(function(m){ return '<a href="'+m[2]+'" ><b>'+esc(m[0])+'</b><small>'+esc(m[1])+'</small><i aria-hidden="true">Spotify ↗</i></a>'; }).join("")+'</div></section>';
   h+='<section class="card"><div class="chead"><h2>Routine du jour</h2><span class="count">'+rOk+' / '+routine.length+'</span></div><div class="chips">'
