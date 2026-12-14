@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quotidien</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; background: #14171c; color: #e8e6e3;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: flex; align-items: center; justify-content: center; }
+  main { width: min(440px, 100% - 32px); padding: 40px 0; }
+  h1 { font-size: 32px; margin: 0 0 4px; }
+  p { margin: 0 0 24px; opacity: .75; }
+  a { display: flex; flex-direction: column; text-decoration: none; color: inherit;
+      padding: 16px 18px; margin-bottom: 12px; border-radius: 14px;
+      background: #1e232b; border-left: 6px solid var(--c); }
+  a:hover, a:focus-visible { background: #262c36; }
+  strong { font-size: 18px; }
+  span { opacity: .7; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Quotidien</h1>
+  <p>Quatre petites applications pour faire rouler la maison. Tes données restent dans ton navigateur.</p>
+  <a href="les-affaires/" style="--c:#5b7290"><strong>Les affaires</strong><span>Choses à faire, avec ou sans date</span></a>
+  <a href="recettes/" style="--c:#9c2238"><strong>Recettes</strong><span>Cuisine en lot, épicerie et inventaire</span></a>
+  <a href="activite-physique/" style="--c:#5b4bb5"><strong>Activité physique</strong><span>Séances guidées à la maison</span></a>
+  <a href="menage/" style="--c:#e06a55"><strong>Ménage</strong><span>Ce qui est dû, par fréquence</span></a>
+</main>
+</body>
+</html>

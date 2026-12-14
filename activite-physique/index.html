@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activité physique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Un seul univers, sombre : indigo et mauve sur la photo du lever de soleil. Une colonne, lisible de loin sur le tapis.
+     Les illustrations vivent dans de petites « aubes » claires (--dawn) où la silhouette se découpe en indigo, comme sur la photo. */
+  --bg: #17123a;
+  --glass: rgba(38, 28, 88, 0.66);
+  --solid: #251c5a;
+  --line: rgba(208, 192, 255, 0.24);
+  --text: #f6f2ff;
+  --muted: #c3b9e4;
+  --work: #c9a8ff;
+  --rest: #ff9a85;
+  --prep: #ffd08a;
+  --ink: #1d1446;
+  --dawn: linear-gradient(180deg, #cdb8f4 0%, #edc0d8 60%, #ffd9b5 100%);
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 17px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+/* Fond d'écran : la photo reste fixe, un voile indigo la fonce vers le bas pour garder le texte lisible. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: var(--bg) url("fond.jpg") center 42% / cover no-repeat; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(23, 18, 58, 0.5) 0%, rgba(23, 18, 58, 0.12) 24%, rgba(23, 18, 58, 0.3) 52%, rgba(23, 18, 58, 0.86) 100%); transition: background-color 0.3s; }
+body:not([data-view="home"])::after { background: rgba(23, 18, 58, 0.8); }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--prep); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.view { display: none; min-height: 100%; max-width: 560px; margin: 0 auto; padding: 20px 16px 28px; }
+.view.on { display: flex; flex-direction: column; gap: 18px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.05; }
+.sub { color: var(--muted); margin: 0; }
+.eyebrow { margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--work); }
+
+/* Accueil : le titre en haut, puis une fenêtre libre pour voir la photo, puis les séances. */
+.hero { position: relative; display: flex; flex-direction: column; gap: 6px; padding-bottom: clamp(120px, 36vh, 330px); text-shadow: 0 1px 14px rgba(23, 18, 58, 0.75); }
+.hero .sub { color: var(--text); max-width: 30ch; }
+.back { position: absolute; top: 0; right: 0; font-size: 0.85rem; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); text-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sessions { display: grid; gap: 12px; }
+.sess, .panel, .see-moves, .mv { background: var(--glass); border: 1px solid var(--line); border-radius: 18px; -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25); }
+.sess { --c: var(--work); overflow: hidden; display: grid; }
+.sess.plancher { --c: var(--rest); }
+.sess.combo { --c: var(--prep); }
+.sess .go { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: center; text-align: left; background: none; border: 0; padding: 16px 16px 14px; }
+.sess .go:hover h2 { color: var(--c); }
+.sess h2 { font-size: 1.35rem; font-weight: 700; }
+.sess p { margin: 0; color: var(--muted); font-size: 0.95rem; grid-column: 1; }
+.sess .dur { grid-row: 1 / span 2; grid-column: 2; display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--c); font-family: var(--display); font-weight: 700; font-size: 1.45rem; line-height: 1; font-variant-numeric: tabular-nums; align-content: center; }
+.sess .dur small { font-family: var(--body); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.music { display: flex; align-items: baseline; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); text-decoration: none; font-size: 0.9rem; }
+.music span { color: var(--muted); }
+.music b { flex: 1; min-width: 0; }
+.music i { font-style: normal; font-weight: 700; color: var(--c); white-space: nowrap; }
+.panel { padding: 16px; display: grid; gap: 14px; }
+.panel h2 { font-size: 1.1rem; font-weight: 700; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: 1; min-width: 200px; }
+.seg button { background: rgba(23, 18, 58, 0.55); border: 1px solid var(--line); border-radius: 10px; padding: 10px 0; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--work); color: var(--ink); border-color: var(--work); }
+.lvl-help { color: var(--muted); font-size: 0.92rem; margin: 0; }
+label { color: var(--muted); font-size: 0.92rem; }
+select { background: var(--solid); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; flex: 1; min-width: 0; max-width: 100%; }
+.btn { background: rgba(23, 18, 58, 0.55); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; font-weight: 700; }
+.toggle[aria-pressed="true"] { background: var(--rest); color: var(--ink); border-color: var(--rest); }
+.note { color: var(--muted); font-size: 0.85rem; margin: 0; }
+.see-moves { width: 100%; padding: 14px; text-align: center; font-weight: 700; }
+
+/* Séance */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.top .title { font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
+.top .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: rgba(208, 192, 255, 0.2); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--work); transition: width 0.3s; }
+.stage { --c: var(--work); flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.stage[data-phase="rest"] { --c: var(--rest); }
+.stage[data-phase="prep"] { --c: var(--prep); }
+.pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; background: var(--c); color: var(--ink); }
+.name { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.1; text-wrap: balance; }
+.cue { color: var(--muted); max-width: 34ch; margin: 0; min-height: 2.9em; }
+.ring { position: relative; width: min(44vw, 180px); aspect-ratio: 1; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .track { stroke: rgba(208, 192, 255, 0.18); }
+.ring .arc { stroke: var(--c); stroke-linecap: round; transition: stroke-dashoffset 0.25s linear; }
+.big { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 13vw, 3.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.big small { display: block; font-family: var(--body); font-weight: 400; font-size: 0.8rem; margin-top: 4px; color: var(--muted); }
+.done-btn { display: none; background: var(--work); color: var(--ink); border: 0; border-radius: 16px; padding: 12px 40px; font-family: var(--display); font-weight: 700; font-size: 1.5rem; }
+.stage[data-kind="reps"] .done-btn { display: inline-block; }
+.next { color: var(--muted); margin: 0; }
+.next b { color: var(--text); }
+.ctrls { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 10px; }
+.ctrls button { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 16px 0; font-weight: 700; }
+.ctrls #pause { background: var(--text); color: var(--ink); border-color: var(--text); }
+
+/* Illustrations : une petite aube où la silhouette se découpe */
+.dawn { background: var(--dawn); border-radius: 18px; }
+.fig { position: relative; width: min(78vw, 310px); padding: 2px 8px; box-shadow: 0 10px 34px rgba(10, 6, 34, 0.45); }
+.fig-cap { position: absolute; top: 7px; left: 12px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
+.fg { display: block; width: 100%; height: auto; }
+.fg path { stroke-linecap: round; stroke-linejoin: round; }
+.fg .bod { fill: var(--ink); }
+.fg .tr { stroke: var(--ink); stroke-width: 5; }
+.fg .far { fill: #6c59a8; }
+.fg .mat { fill: #7b55d0; }
+.fg .gr { fill: none; stroke: #6c59a8; stroke-width: 2; }
+.fg .pr { fill: none; stroke: #4a2fa0; stroke-width: 5; }
+.fg .bd { fill: none; stroke: #ffffff; stroke-width: 2.5; }
+.fg .el { fill: none; stroke: #ffffff; stroke-width: 1.5; }
+.fg .eq { fill: none; stroke: #8b79c2; stroke-width: 4; }
+.fg .ball { fill: #4a2fa0; }
+
+/* Galerie des mouvements */
+#moves h2 { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
+.moves-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mv { padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 4px; }
+.mv .dawn { border-radius: 12px; padding: 0 4px; }
+.mv h3 { font-size: 1rem; font-weight: 700; line-height: 1.2; margin: 4px 4px 0; }
+.mv p { margin: 0 4px; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+
+/* Exercices à répétitions : anneau plus petit pour garder le bouton « Fait » à l'écran */
+.stage[data-kind="reps"] .ring { width: min(32vw, 128px); }
+.stage[data-kind="reps"] .big { font-size: 2.3rem; }
+.stage[data-kind="reps"] .big small { font-size: 0.68rem; }
+
+/* Tempo du rameur */
+.tempo { display: flex; align-items: center; gap: 8px; }
+.tempo button { background: var(--glass); border: 1px solid var(--line); border-radius: 10px; min-width: 42px; height: 40px; padding: 0 12px; font-weight: 700; white-space: nowrap; }
+.tempo #tSound { min-width: 62px; }
+.tempo .toggle[aria-pressed="true"] { background: var(--rest); color: var(--ink); border-color: var(--rest); }
+.tempo #tVal { font-family: var(--display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; min-width: 7.2em; }
+.tempo-help { margin: 0; color: var(--muted); font-size: 0.78rem; }
+.stage.has-tempo .ring { width: min(36vw, 140px); }
+.stage.has-tempo .big { font-size: 2.4rem; }
+.stage.has-tempo .cue { min-height: 0; }
+
+/* Fin */
+#done { justify-content: center; text-align: center; }
+#done h1 { font-size: 3rem; }
+#done .stat { font-family: var(--display); font-weight: 700; font-size: 3.2rem; color: var(--rest); font-variant-numeric: tabular-nums; }
+#done .btn { align-self: center; padding: 14px 28px; }
+
+/* À l'ordinateur : la photo garde sa place à gauche, pleine hauteur, et se fond dans l'indigo; le contenu se range à droite. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+  body::before { background-position: left center; background-size: auto 100%; }
+  body::after, body:not([data-view="home"])::after { background: linear-gradient(90deg, rgba(23, 18, 58, 0.08) 0, rgba(23, 18, 58, 0.3) 34vh, var(--bg) 56vh); }
+  .view { margin: 0 auto 0 calc(56vh + 4vw); }
+  .hero { padding-bottom: 20px; text-shadow: none; }
+  .hero .sub { max-width: 44ch; }
+}
+
+</style>
+</head>
+<body data-view="home">
+<main id="home" class="view on" aria-labelledby="h-home">
+  <header class="hero">
+    <a class="back" href="../les-affaires/" >Les affaires ↗</a>
+    <p class="eyebrow">Coach</p>
+    <h1 id="h-home">Activité physique</h1>
+    <p class="sub">Choisis ta séance. La voix t'annonce chaque mouvement, le temps restant et le prochain.</p>
+  </header>
+
+  <div class="sessions" id="list"></div>
+
+  <button class="btn see-moves" id="seeMoves">Voir les mouvements illustrés</button>
+
+  <section class="panel" aria-labelledby="h-combo">
+    <h2 id="h-combo">Niveau du combo planche + balle</h2>
+    <div class="seg" role="group" aria-label="Niveau du combo" id="levels"></div>
+    <p class="lvl-help" id="lvlHelp"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-voice">
+    <h2 id="h-voice">Voix (en anglais)</h2>
+    <div class="row">
+      <button class="btn toggle" id="voiceOn" aria-pressed="true">Voix activée</button>
+      <button class="btn" id="testVoice">Tester la voix</button>
+    </div>
+    <div class="row">
+      <label for="voiceSel">Voix</label>
+      <select id="voiceSel"></select>
+    </div>
+    <div class="row">
+      <label for="rateSel">Débit</label>
+      <select id="rateSel">
+        <option value="0.85">Lent</option>
+        <option value="1" selected>Normal</option>
+        <option value="1.15">Rapide</option>
+      </select>
+    </div>
+    <p class="note" id="diag"></p>
+    <p class="note" id="voiceNote">Astuce : monte le volume « média » de ton téléphone. L'écran reste allumé pendant la séance quand le navigateur le permet.</p>
+  </section>
+</main>
+
+<main id="run" class="view" aria-live="polite">
+  <div class="top">
+    <button class="btn" id="quit">Quitter</button>
+    <span class="title" id="runTitle"></span>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="stage" id="stage" data-phase="work" data-kind="time">
+    <span class="pill" id="pill">Exercice</span>
+    <div class="name" id="stepName"></div>
+    <p class="cue" id="cue"></p>
+    <div class="fig dawn" id="fig" hidden>
+      <span class="fig-cap" id="figCap"></span>
+      <svg class="fg" id="figSvg" viewBox="0 -14 200 142" role="img" aria-label=""></svg>
+    </div>
+    <div class="tempo" id="tempo" hidden>
+      <button id="tMinus" aria-label="Ralentir le tempo">−</button>
+      <span id="tVal" aria-live="off"></span>
+      <button id="tPlus" aria-label="Accélérer le tempo">+</button>
+      <button id="tSound" class="toggle" aria-pressed="true">Bip</button>
+    </div>
+    <p class="tempo-help" id="tempoHelp" hidden>Bip grave : tire. Bip aigu : reviens lentement.</p>
+    <div class="ring" id="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="52"></circle>
+        <circle class="arc" id="arc" cx="60" cy="60" r="52"></circle>
+      </svg>
+      <div class="big" id="big">0:00</div>
+    </div>
+    <button class="done-btn" id="doneBtn">Fait</button>
+    <p class="next" id="next"></p>
+  </div>
+  <div class="ctrls">
+    <button id="prev">Précédent</button>
+    <button id="pause">Pause</button>
+    <button id="skip">Suivant</button>
+  </div>
+</main>
+
+<main id="moves" class="view" aria-labelledby="h-moves">
+  <div class="top">
+    <button class="btn" id="movesBack">Retour</button>
+  </div>
+  <header>
+    <h1 id="h-moves">Les mouvements</h1>
+    <p class="sub">Chaque mouvement de tes séances, en image. Ceux qui bougent montrent le départ et l'arrivée.</p>
+  </header>
+  <div id="movesList" style="display:grid;gap:12px"></div>
+</main>
+
+<main id="done" class="view" aria-labelledby="h-done">
+  <h1 id="h-done">Bravo!</h1>
+  <p class="sub" id="doneText"></p>
+  <div class="stat" id="doneTime"></div>
+  <p class="sub">Une séance de plus dans la chaîne.</p>
+  <button class="btn" id="home2">Retour aux séances</button>
+</main>
+<script>
+// ---------- Illustrations des mouvements ----------
+// Silhouette articulée : chaque pose est une liste de points (tête, épaules, hanches, coudes, mains, genoux, pieds).
+// Le corps est dessiné en volume (membres fuselés, torse, chignon) et le passage d'une pose à l'autre
+// se fait en tournant les articulations, pas en glissant les points : les membres gardent leur longueur.
+window.FIG = (function () {
+  "use strict";
+  const F = (head, sh, hip, a1, a2, l1, l2, x) => { x = x || {}; return [].concat(head, sh, hip, a1, a2, l1, l2, [x.b || 0, x.tilt || 0], x.ball || [0, 0]); };
+  const HD = [100, 16], SH = [100, 30], HP = [100, 68];
+  const LF1 = [107, 92, 108, 118], LF2 = [93, 92, 92, 118];
+  const DOG = F([131, 103], [120, 90], [94, 60], [133, 104, 146, 118], [137, 104, 150, 118], [80, 88, 68, 116], [84, 90, 74, 118]);
+  // y : mouvement de yoga (tapis au sol, respiration lente). m : durée du mouvement, h : durée de la tenue.
+  const P = {
+    chat: { t: "Chat-vache", y: 1, m: 2.6, h: 0.5, fr: [
+      F([160, 102], [140, 88], [92, 90], [141, 103, 142, 118], [147, 103, 148, 118], [92, 116, 62, 116], [98, 116, 68, 116], { b: 13 }),
+      F([159, 75], [140, 89], [92, 90], [141, 103, 142, 118], [147, 103, 148, 118], [92, 116, 62, 116], [98, 116, 68, 116], { b: -9 })] },
+    chien: { t: "Chien tête en bas", y: 1, m: 1.4, h: 0.5, fr: [DOG,
+      F([131, 103], [120, 90], [94, 60], [133, 104, 146, 118], [137, 104, 150, 118], [91, 91, 71, 111], [80, 88, 72, 118])] },
+    fente: { t: "Fente basse", y: 1, m: 1.8, h: 0.6, fr: [
+      F([104, 40], [102, 54], [98, 92], [110, 72, 124, 86], [108, 72, 122, 88], [128, 92, 130, 118], [76, 116, 50, 116]),
+      F([112, 46], [110, 60], [106, 98], [118, 78, 128, 90], [116, 78, 126, 92], [132, 92, 130, 118], [76, 116, 50, 116])] },
+    guerrierDyn: { t: "Guerrier dynamique", y: 1, m: 3.2, h: 0.7, fr: [
+      F([128, 46], [118, 56], [100, 86], [125, 74, 131, 91], [122, 74, 128, 92], [130, 92, 132, 118], [76, 101, 52, 116], { b: 2 }),
+      F([103, 33], [101, 47], [100, 86], [116, 35, 127, 20], [106, 30, 112, 13], [130, 92, 132, 118], [76, 101, 52, 116], { b: -3 })] },
+    plancheH: { t: "Planche haute, touches d'épaules", m: 0.9, h: 0.5, fr: [
+      F([151, 72], [137, 78], [96, 92], [138, 98, 139, 117], [142, 98, 143, 117], [72, 103, 48, 114], [74, 105, 50, 116]),
+      F([151, 72], [137, 78], [96, 92], [126, 92, 136, 82], [142, 98, 143, 117], [72, 103, 48, 114], [74, 105, 50, 116])] },
+    fig4: { t: "Figure 4 couchée", y: 1, m: 2.2, h: 0.8, fr: [
+      F([38, 108], [52, 110], [98, 110], [80, 98, 108, 90], [82, 100, 110, 92], [134, 96, 111, 75], [110, 74, 140, 76]),
+      F([38, 108], [52, 110], [98, 110], [78, 96, 103, 86], [80, 98, 105, 88], [129, 92, 106, 71], [105, 70, 135, 70])] },
+    torsion: { t: "Torsion couchée", y: 1, v: "t", sw: 10, hw: 5, fr: [
+      F([36, 65], [54, 65], [98, 65], [56, 38, 58, 20], [56, 92, 58, 110], [102, 36, 128, 34], [107, 42, 133, 42])] },
+    enfant: { t: "Posture de l'enfant", y: 1, fr: [
+      F([127, 109], [112, 102], [72, 96], [130, 112, 148, 116], [132, 113, 150, 117], [104, 116, 62, 116], [106, 116, 64, 116], { b: 10 })] },
+    rameur: { t: "Rameur", m: 1.0, h: 0.25, props: ["rower"], fr: [
+      F([127, 48], [120, 61], [112, 96], [136, 68, 150, 74], [136, 70, 150, 76], [132, 76, 150, 100], [134, 78, 152, 100]),
+      F([55, 48], [60, 62], [72, 96], [62, 82, 82, 76], [64, 84, 84, 78], [112, 88, 150, 100], [114, 90, 152, 100])] },
+    squat: { t: "Squat goblet", m: 1.3, h: 0.3, props: ["db1"], fr: [
+      F([101, 16], [100, 30], [100, 68], [104, 50, 112, 38], [106, 50, 114, 38], [100, 92, 100, 118], [104, 92, 106, 118]),
+      F([104, 42], [100, 56], [86, 90], [106, 74, 114, 62], [108, 74, 116, 62], [116, 96, 100, 118], [120, 96, 106, 118])] },
+    rowing: { t: "Rowing penché", m: 1.0, h: 0.3, props: ["chair", "db1"], fr: [
+      F([137, 57], [122, 62], [84, 70], [122, 80, 122, 98], [132, 74, 142, 84], [88, 94, 84, 118], [96, 94, 98, 118]),
+      F([137, 57], [122, 62], [84, 70], [108, 54, 116, 72], [132, 74, 142, 84], [88, 94, 84, 118], [96, 94, 98, 118])] },
+    pont: { t: "Pont fessier", m: 1.4, h: 0.5, fr: [
+      F([38, 108], [52, 110], [96, 110], [70, 113, 88, 114], [72, 115, 90, 116], [118, 88, 128, 118], [122, 90, 132, 118]),
+      F([38, 108], [52, 110], [94, 84], [70, 113, 88, 114], [72, 115, 90, 116], [120, 86, 128, 118], [124, 88, 132, 118])] },
+    presse: { t: "Presse aux épaules", v: "f", sw: 12, hw: 7, m: 1.1, h: 0.3, props: ["db1", "db2"], fr: [
+      F(HD, SH, HP, [126, 48, 124, 30], [74, 48, 76, 30], LF1, LF2),
+      F(HD, SH, HP, [120, 12, 116, -6], [80, 12, 84, -6], LF1, LF2)] },
+    ecartes: { t: "Écartés avec bande", v: "f", sw: 12, hw: 7, m: 1.0, h: 0.3, props: ["band12"], fr: [
+      F(HD, SH, HP, [114, 42, 105, 37], [86, 42, 95, 37], LF1, LF2),
+      F(HD, SH, HP, [131, 31, 150, 32], [69, 31, 50, 32], LF1, LF2)] },
+    planche: { t: "Planche sur les avant-bras", fr: [
+      F([153, 89], [138, 92], [96, 98], [138, 116, 156, 116], [142, 116, 160, 116], [72, 104, 48, 112], [74, 106, 50, 115])] },
+    combo: { t: "Combo planche + balle", m: 0.35, h: 0.12, props: ["board", "ball"], fr: [
+      F([103, 14], [101, 28], [100, 62], [108, 44, 118, 30], [110, 46, 114, 32], [94, 84, 92, 104], [110, 84, 110, 104], { tilt: -3, ball: [130, 18] }),
+      F([103, 14], [101, 28], [100, 62], [120, 30, 138, 22], [110, 46, 114, 32], [94, 84, 92, 104], [110, 84, 110, 104], { tilt: 3, ball: [164, 22] })] },
+    salut: { t: "Salutations au soleil", y: 1, m: 2.2, h: 0.7, fr: [
+      F([101, 16], [100, 30], [100, 68], [103, 12, 105, -6], [105, 12, 107, -6], [100, 92, 100, 118], [104, 92, 106, 118], { b: -2 }),
+      F([121, 105], [115, 91], [94, 64], [122, 104, 126, 116], [124, 104, 130, 116], [97, 92, 100, 118], [101, 92, 106, 118], { b: 6 }),
+      DOG] },
+    guerrier: { t: "Guerrier 2", y: 1, v: "f", sw: 10, hw: 6, fr: [
+      F([105, 32], [104, 46], [104, 84], [132, 46, 152, 46], [76, 46, 56, 46], [144, 91, 148, 118], [78, 101, 54, 118])] },
+    angle: { t: "Angle latéral", y: 1, v: "f", sw: 10, hw: 6, fr: [
+      F([139, 45], [128, 56], [104, 84], [138, 78, 150, 86], [140, 36, 158, 22], [144, 91, 148, 118], [78, 101, 54, 118])] },
+    triangle: { t: "Triangle", y: 1, v: "f", sw: 10, hw: 6, fr: [
+      F([150, 53], [136, 58], [102, 72], [141, 84, 142, 100], [131, 32, 130, 14], [126, 95, 150, 118], [78, 95, 54, 118])] },
+    chaise: { t: "Chaise", y: 1, fr: [
+      F([110, 35], [104, 48], [88, 84], [114, 30, 122, 12], [116, 32, 125, 14], [116, 96, 100, 118], [120, 96, 106, 118])] },
+    flexion: { t: "Flexion avant jambes écartées", y: 1, v: "f", sw: 7, hw: 6, fr: [
+      F([100, 104], [100, 90], [100, 66], [86, 104, 82, 117], [114, 104, 118, 117], [122, 92, 140, 118], [78, 92, 60, 118])] },
+    arbre: { t: "Arbre", y: 1, v: "f", sw: 11, hw: 5, fr: [
+      F(HD, SH, HP, [117, 14, 102, -5], [83, 14, 98, -5], [128, 82, 103, 88], [96, 92, 96, 118])] },
+    eqPlanche: { t: "Équilibre sur la planche", v: "f", sw: 11, hw: 6, m: 0.9, h: 0.2, props: ["board"], fr: [
+      F([98, 14], [99, 28], [100, 62], [126, 36, 142, 34], [74, 34, 58, 26], [113, 84, 114, 103], [87, 84, 86, 105], { tilt: -5 }),
+      F([102, 14], [101, 28], [100, 62], [126, 34, 142, 26], [74, 36, 58, 34], [113, 84, 114, 105], [87, 84, 86, 103], { tilt: 5 })] },
+    miniSquat: { t: "Mini-squats sur la planche", m: 1.0, h: 0.3, props: ["board"], fr: [
+      F([102, 14], [100, 28], [100, 62], [114, 34, 130, 34], [116, 36, 132, 36], [102, 84, 98, 104], [106, 84, 106, 104]),
+      F([105, 28], [101, 42], [90, 74], [116, 48, 132, 46], [118, 50, 134, 48], [110, 88, 98, 104], [114, 88, 106, 104])] },
+    bascule: { t: "Bascules contrôlées", v: "f", sw: 11, hw: 6, m: 1.0, h: 0.3, props: ["board"], fr: [
+      F([97, 14], [98, 28], [100, 62], [122, 48, 108, 60], [76, 46, 92, 60], [113, 83, 114, 101], [87, 85, 86, 107], { tilt: -10 }),
+      F([103, 14], [102, 28], [100, 62], [124, 46, 108, 60], [78, 48, 92, 60], [113, 85, 114, 107], [87, 83, 86, 101], { tilt: 10 })] },
+    brasCroises: { t: "Équilibre, bras croisés", v: "f", sw: 11, hw: 6, m: 1.2, h: 0.3, props: ["board"], fr: [
+      F([100, 14], [100, 28], [100, 62], [118, 48, 92, 42], [82, 48, 108, 44], [113, 84, 114, 104], [87, 84, 86, 104], { tilt: -3 }),
+      F([100, 14], [100, 28], [100, 62], [118, 48, 92, 42], [82, 48, 108, 44], [113, 84, 114, 104], [87, 84, 86, 104], { tilt: 3 })] },
+    ischio: { t: "Ischio-jambiers avec bande", y: 1, m: 2.0, h: 0.8, props: ["bandfoot"], fr: [
+      F([38, 108], [52, 110], [98, 110], [72, 98, 88, 86], [74, 100, 90, 88], [104, 84, 108, 58], [124, 112, 150, 114]),
+      F([38, 108], [52, 110], [98, 110], [70, 98, 84, 86], [72, 100, 86, 88], [98, 84, 92, 58], [124, 112, 150, 114])] },
+    ouverture: { t: "Ouverture latérale", y: 1, v: "t", sw: 10, hw: 5, m: 2.0, h: 0.8, props: ["bandfoot"], fr: [
+      F([36, 65], [54, 65], [98, 65], [70, 50, 90, 46], [60, 90, 64, 108], [124, 60, 150, 58], [124, 70, 150, 72]),
+      F([36, 65], [54, 65], [98, 65], [72, 46, 92, 34], [60, 90, 64, 108], [118, 44, 138, 26], [124, 70, 150, 72])] },
+    passages: { t: "Passages d'épaules avec bande", v: "f", sw: 12, hw: 7, m: 1.6, h: 0.4, props: ["band12"], fr: [
+      F(HD, SH, HP, [126, 48, 138, 66], [74, 48, 62, 66], LF1, LF2),
+      F(HD, SH, HP, [128, 12, 140, -4], [72, 12, 60, -4], LF1, LF2)] },
+    pigeon: { t: "Pigeon", y: 1, m: 2.6, h: 0.9, fr: [
+      F([118, 60], [112, 74], [96, 106], [122, 94, 130, 116], [124, 96, 134, 116], [124, 112, 104, 117], [66, 113, 38, 116], { b: -3 }),
+      F([143, 103], [128, 98], [96, 106], [140, 110, 156, 116], [142, 112, 158, 117], [124, 112, 104, 117], [66, 113, 38, 116], { b: 6 })] },
+    sphinx: { t: "Sphinx", y: 1, fr: [
+      F([143, 73], [132, 88], [92, 112], [134, 114, 154, 115], [138, 115, 158, 116], [66, 114, 40, 115], [68, 116, 42, 117], { b: -6 })] },
+    dos: { t: "Sur le dos, respiration", y: 1, fr: [
+      F([38, 108], [52, 110], [98, 110], [70, 114, 88, 115], [72, 116, 90, 117], [124, 112, 150, 113], [124, 115, 150, 116])] }
+  };
+  const MAP = [
+    [/^Guerrier dynamique/, "guerrierDyn"], [/^Planche haute/, "plancheH"],
+    [/^Chat-vache/, "chat"], [/^Chien/, "chien"], [/^Fente/, "fente"], [/^Figure 4/, "fig4"], [/^Torsion/, "torsion"],
+    [/^Posture de l'enfant/, "enfant"], [/^Rameur/, "rameur"], [/^Squat/, "squat"], [/^Rowing/, "rowing"], [/^Pont/, "pont"],
+    [/^Presse/, "presse"], [/^Écartés/, "ecartes"], [/^Planche sur/, "planche"], [/^Combo/, "combo"], [/^Salutations/, "salut"],
+    [/^Guerrier/, "guerrier"], [/^Angle/, "angle"], [/^Triangle/, "triangle"], [/^Chaise/, "chaise"], [/^Flexion/, "flexion"],
+    [/^Arbre/, "arbre"], [/^Équilibre sur/, "eqPlanche"], [/^Mini-squats/, "miniSquat"], [/^Bascules/, "bascule"],
+    [/^Équilibre, bras/, "brasCroises"], [/^Ischio/, "ischio"], [/^Ouverture/, "ouverture"], [/^Passages/, "passages"],
+    [/^Pigeon/, "pigeon"], [/^Sur le dos/, "dos"], [/^Sphinx/, "sphinx"]
+  ];
+  function keyFor(name) { for (const m of MAP) if (m[0].test(name)) return m[1]; return null; }
+
+  const r = (n) => Math.round(n * 10) / 10;
+  const GROUND = 121;
+
+  // ----- Passage d'une pose à l'autre par les articulations -----
+  // Chaînes : hanches -> épaules -> tête, épaules -> coude -> main, hanches -> genou -> pied.
+  const CH = [[4, 2], [2, 0], [2, 6], [6, 8], [2, 10], [10, 12], [4, 14], [14, 16], [4, 18], [18, 20]];
+  function polar(v) { return CH.map(c => { const dx = v[c[1]] - v[c[0]], dy = v[c[1] + 1] - v[c[0] + 1]; return [Math.atan2(dy, dx), Math.hypot(dx, dy)]; }); }
+  function mix(a, b, k) {
+    const pa = polar(a), pb = polar(b), o = a.slice();
+    o[4] = a[4] + (b[4] - a[4]) * k; o[5] = a[5] + (b[5] - a[5]) * k;
+    const face = a[0] >= a[4] ? 1 : -1;
+    CH.forEach((c, i) => {
+      let d = pb[i][0] - pa[i][0];
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      // Un bras qui fait presque un demi-tour passe par l'avant du corps, jamais par derrière.
+      if ((i === 2 || i === 4) && Math.abs(d) > 2.5) {
+        const mid = pa[i][0] + d / 2;
+        if (Math.cos(mid) * face < 0) d += d > 0 ? -2 * Math.PI : 2 * Math.PI;
+      }
+      const ang = pa[i][0] + d * k, len = pa[i][1] + (pb[i][1] - pa[i][1]) * k;
+      o[c[1]] = o[c[0]] + Math.cos(ang) * len; o[c[1] + 1] = o[c[0] + 1] + Math.sin(ang) * len;
+    });
+    for (let i = 22; i < 26; i++) o[i] = a[i] + (b[i] - a[i]) * k;
+    return o;
+  }
+
+  // ----- Dessin -----
+  // Membre fuselé entre deux points, bouts arrondis.
+  function limb(a, b, ra, rb) {
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const nx = -dy, ny = dx;
+    return "M" + r(a[0] + nx * ra) + " " + r(a[1] + ny * ra) + "L" + r(b[0] + nx * rb) + " " + r(b[1] + ny * rb) +
+      "A" + rb + " " + rb + " 0 0 0 " + r(b[0] - nx * rb) + " " + r(b[1] - ny * rb) +
+      "L" + r(a[0] - nx * ra) + " " + r(a[1] - ny * ra) + "A" + ra + " " + ra + " 0 0 0 " + r(a[0] + nx * ra) + " " + r(a[1] + ny * ra) + "Z";
+  }
+  const dot = (c, rad) => "M" + r(c[0] - rad) + " " + r(c[1]) + "a" + rad + " " + rad + " 0 1 0 " + (2 * rad) + " 0a" + rad + " " + rad + " 0 1 0 " + (-2 * rad) + " 0Z";
+  const line = (cls, pts) => "<path class=\"" + cls + "\" d=\"M" + pts.map(p => r(p[0]) + " " + r(p[1])).join("L") + "\"/>";
+
+  function foot(k, f, ctx) {
+    const sx = f[0] - k[0], sy = f[1] - k[1], l = Math.hypot(sx, sy) || 1;
+    let dx, dy, len = 7.5;
+    if (ctx.top) { dx = sx / l; dy = sy / l; len = 6; }
+    else if (f[1] >= 108 && Math.abs(sy) > Math.abs(sx) * 0.55) { dx = ctx.flat ? (f[0] >= ctx.hipx ? 1 : -1) : ctx.face; dy = 0; f = [f[0], Math.min(f[1], GROUND - 2.6)]; }
+    else if (f[1] >= 108) {
+      // Tibia couché : orteils retournés si le talon est haut (planche), pied allongé sinon.
+      if (f[1] < 115.5 && k[1] < f[1] - 4) { dx = 0.25 * Math.sign(sx || 1); dy = 1; len = 5.5; } else { dx = Math.sign(sx || 1); dy = 0.12; len = 6.5; }
+    }
+    else { dx = -sy / l; dy = sx / l; if (dy > 0.2 || (Math.abs(dy) <= 0.2 && dx * ctx.face < 0)) { dx = -dx; dy = -dy; } }
+    return limb(f, [f[0] + dx * len, f[1] + dy * len], 2.7, 2);
+  }
+
+  // br : respiration, de -1 à 1 (gonfle un peu le torse).
+  function body(p, v, br) {
+    br = br || 0;
+    const n = (i) => [v[i], v[i + 1]];
+    let head = n(0), sh = n(2); const hip = n(4), e1 = n(6), h1 = n(8), e2 = n(10), h2 = n(12), k1 = n(14), f1 = n(16), k2 = n(18), f2 = n(20);
+    const bend = v[22], tilt = v[23], ball = n(24);
+    let ux = sh[0] - hip[0], uy = sh[1] - hip[1]; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
+    const px = -uy, py = ux, sw = p.sw || 0, hw = p.hw || 0, top = p.v === "t", flat = p.v === "f" || top;
+    const face = head[0] >= hip[0] - 1 ? 1 : -1;
+    const s1 = [sh[0] + px * sw, sh[1] + py * sw], s2 = [sh[0] - px * sw, sh[1] - py * sw];
+    const q1 = top ? [hip[0] + px * hw, hip[1] + py * hw] : [hip[0] + hw, hip[1]];
+    const q2 = top ? [hip[0] - px * hw, hip[1] - py * hw] : [hip[0] - hw, hip[1]];
+    const props = p.props || [], ctx = { top: top, flat: flat, face: face, hipx: hip[0] };
+    let o = "";
+    // Sol, tapis et accessoires derrière le corps
+    if (top) o += "<rect class=\"mat\" x=\"16\" y=\"10\" width=\"168\" height=\"110\" rx=\"9\"/>";
+    else if (p.y) o += "<rect class=\"mat\" x=\"16\" y=\"" + GROUND + "\" width=\"168\" height=\"4.5\" rx=\"2.2\"/>";
+    else o += "<path class=\"gr\" d=\"M14 " + (GROUND + 1.5) + "H186\"/>";
+    if (props.includes("chair")) o += "<path class=\"eq\" d=\"M166 56V88H138M140 88V120M164 88V120\"/>";
+    if (props.includes("rower")) {
+      o += "<path class=\"eq\" d=\"M30 108H170M36 108V120M150 108V120M148 104L158 88\"/><circle class=\"eq\" cx=\"170\" cy=\"94\" r=\"13\"/>";
+      o += "<path class=\"eq\" d=\"M" + r(hip[0] - 8) + " 103H" + r(hip[0] + 8) + "\"/>";
+      o += line("bd", [h1, [164, 86]]);
+    }
+    if (props.includes("board")) o += "<g transform=\"rotate(" + r(tilt) + " 100 121)\"><path class=\"pr\" d=\"M64 109H136\"/><path class=\"pr\" d=\"M91 114A9 9 0 0 0 109 114\"/></g>";
+
+    const A1 = flat ? s1 : sh, A2 = flat ? s2 : sh, L1 = flat ? q1 : hip, L2 = flat ? q2 : hip;
+    const arm = (s, e, h) => limb(s, e, 3.5, 2.9) + limb(e, h, 2.9, 2.2) + dot(h, 2.7);
+    const leg = (q, k, f) => limb(q, k, 5.3, 4) + limb(k, f, 4, 2.7) + foot(k, f, ctx);
+    // Côté éloigné (de profil seulement) : un ton plus doux, pour la profondeur
+    const far = arm(A2, e2, h2) + leg(L2, k2, f2);
+    if (!flat) o += "<path class=\"far\" d=\"" + far + "\"/>";
+
+    let d = flat ? far : "";
+    // Torse
+    const g = 1 + 0.045 * br;
+    if (flat) {
+      const mx = sh[0] + (hip[0] - sh[0]) * 0.6, my = sh[1] + (hip[1] - sh[1]) * 0.6, ww = Math.min(sw, hw + 3.5) * 0.86;
+      const w1 = [mx + px * ww, my + py * ww], w2 = [mx - px * ww, my - py * ww];
+      const pts = [s1, w1, q1, q2, w2, s2];
+      // Le torse est un tracé à part : superposé aux membres dans le même tracé, il laisserait des trous.
+      o += "<path class=\"bod tr\" d=\"M" + pts.map(q => r(q[0]) + " " + r(q[1])).join("L") + "Z\"/>";
+      d += limb(s1, s2, 3.8 * g, 3.8 * g) + limb(q1, q2, 5, 5);
+    } else {
+      const cx = (sh[0] + hip[0]) / 2 - px * bend * 2, cy = (sh[1] + hip[1]) / 2 - py * bend * 2;
+      const up = [], dn = [], N = 8, W = [5.6, 6.9, 7.2, 6.6, 5.9, 5.6, 6.2, 6.9, 6.6];
+      for (let i = 0; i <= N; i++) {
+        const t = i / N, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+        const x = a * sh[0] + b * cx + c * hip[0], y = a * sh[1] + b * cy + c * hip[1];
+        let tx = 2 * (1 - t) * (cx - sh[0]) + 2 * t * (hip[0] - cx), ty = 2 * (1 - t) * (cy - sh[1]) + 2 * t * (hip[1] - cy);
+        const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        const w = W[i] * (i < 5 ? g : 1);
+        up.push([x - ty * w, y + tx * w]); dn.push([x + ty * w, y - tx * w]);
+      }
+      o += "<path class=\"bod\" d=\"M" + up.concat(dn.reverse()).map(q => r(q[0]) + " " + r(q[1])).join("L") + "Z\"/>"; d += dot(sh, 5.6 * g) + dot(hip, 6.6);
+    }
+    // Cou, tête et chignon
+    let hx = head[0] - sh[0], hy = head[1] - sh[1]; const hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+    d += limb(sh, head, 3.3, 3) + dot(head, 7.4);
+    const back = flat ? 0 : (Math.abs(hy) > 0.75 ? -face * 0.75 : 0), ca = Math.cos(back), sa = Math.sin(back);
+    const bx = hx * ca - hy * sa * (hy < 0 ? 1 : -1), by = hy * ca + hx * sa * (hy < 0 ? 1 : -1);
+    d += dot([head[0] + bx * 8.6, head[1] + by * 8.6], 3.5);
+    if (!flat) d += leg(L1, k1, f1) + arm(A1, e1, h1); else d += leg(L1, k1, f1) + arm(A1, e1, h1);
+    o += "<path class=\"bod\" d=\"" + d + "\"/>";
+
+    const db = (e, h) => { let dx = h[0] - e[0], dy = h[1] - e[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; return line("pr", [[h[0] + dy * 7, h[1] - dx * 7], [h[0] - dy * 7, h[1] + dx * 7]]); };
+    if (props.includes("db1")) o += db(e1, h1);
+    if (props.includes("db2")) o += db(e2, h2);
+    if (props.includes("band12")) o += line("bd", [h1, h2]);
+    if (props.includes("bandfoot")) o += line("bd", [h1, f1]);
+    if (props.includes("ball")) o += line("el", [[head[0] + 7, head[1] - 3], ball]) + "<circle class=\"ball\" cx=\"" + r(ball[0]) + "\" cy=\"" + r(ball[1]) + "\" r=\"6\"/>";
+    return o;
+  }
+
+  const ease = (k) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, k)));
+  function frameAt(p, t) {
+    const fr = p.fr, nf = fr.length;
+    if (nf < 2) return fr[0];
+    const hold = p.h == null ? 0.5 : p.h, move = p.m || 1.2, D = hold + move, segs = 2 * (nf - 1);
+    const seg = Math.floor(t / D) % segs, local = t % D;
+    const a = seg < nf - 1 ? seg : segs - seg, b = seg < nf - 1 ? a + 1 : a - 1;
+    return mix(fr[a], fr[b], ease((local - hold) / move));
+  }
+  const breath = (p, t) => (p.y ? Math.sin(t * 2 * Math.PI / 5.5) : 0);
+
+  // t : temps en secondes. still : image fixe (la pose d'arrivée apparaît en transparence).
+  function inner(key, t, mirror, still) {
+    const p = P[key]; if (!p) return "";
+    let o;
+    if (still) o = (p.fr.length > 1 ? "<g opacity=\".28\">" + body(p, p.fr[p.fr.length - 1]) + "</g>" : "") + body(p, p.fr[0]);
+    else o = body(p, frameAt(p, t), breath(p, t));
+    if (mirror) o = "<g transform=\"" + (p.v === "t" ? "translate(0 130) scale(1 -1)" : "translate(200 0) scale(-1 1)") + "\">" + o + "</g>";
+    return o;
+  }
+  // Affichage : mount(svg, clé, miroir) dessine le mouvement et l'anime.
+  const still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const live = [];
+  // phase (optionnel) : fonction qui donne où on en est dans le cycle (0 à 1), pour suivre un tempo.
+  const DRIVE = 1 / 3;
+  function mount(el, key, mirror, phase) {
+    let f = live.find(x => x.el === el);
+    if (!f) { f = { el: el }; live.push(f); }
+    f.key = key; f.mirror = !!mirror; f.t0 = performance.now(); f.phase = phase || null; f.last = 0;
+    el.innerHTML = key ? inner(key, 0, f.mirror, still) : "";
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (still) return;
+    for (const f of live) {
+      if (!f.key || !f.el.getClientRects().length) continue;
+      const p = P[f.key], moving = p.fr.length > 1;
+      if (!moving && !p.y) continue;
+      // Une pose tenue ne fait que respirer : pas besoin de la redessiner aussi souvent.
+      if (now - f.last < (moving ? 33 : 90)) continue;
+      f.last = now;
+      const ph = f.phase ? f.phase() : null;
+      if (ph == null) { f.el.innerHTML = inner(f.key, Math.max(0, now - f.t0) / 1000, f.mirror, false); continue; }
+      const x = ph < DRIVE ? ph / DRIVE : 1 - (ph - DRIVE) / (1 - DRIVE);
+      const o = body(p, mix(p.fr[0], p.fr[1], ease(x)));
+      f.el.innerHTML = f.mirror ? "<g transform=\"translate(200 0) scale(-1 1)\">" + o + "</g>" : o;
+    }
+  }
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(loop);
+  return { P, keyFor, inner, mount, frameAt, body };
+})();
+
+</script>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Voix en anglais ----------
+  // L'écran reste en français; seule la voix parle anglais (les voix françaises des navigateurs sont trop mauvaises).
+  const EN_FULL = { "Sur le dos, respiration": "On your back, breathing", "Équilibre, bras croisés": "Balance, arms crossed", "Repos": "Rest" };
+  const EN_BASE = {
+    "Chat-vache": "Cat-cow", "Chien tête en bas": "Downward dog", "Guerrier dynamique": "Flowing warrior", "Planche sur les avant-bras": "Forearm plank",
+    "Sphinx": "Sphinx", "Posture de l'enfant": "Child's pose", "Figure 4 couchée": "Reclined figure four", "Torsion couchée": "Supine twist",
+    "Rameur": "Rowing", "Squat goblet": "Goblet squat", "Rowing penché": "Bent-over row", "Pont fessier": "Glute bridge", "Presse aux épaules": "Shoulder press",
+    "Écartés avec bande": "Band pull-aparts", "Combo planche + balle": "Board and ball combo", "Salutations au soleil": "Sun salutations", "Guerrier 2": "Warrior two",
+    "Angle latéral": "Side angle", "Triangle": "Triangle", "Chaise": "Chair pose", "Flexion avant jambes écartées": "Wide-legged forward fold", "Arbre": "Tree pose",
+    "Équilibre sur la planche": "Balance on the board", "Mini-squats sur la planche": "Mini squats on the board", "Bascules contrôlées": "Controlled tilts",
+    "Ischio-jambiers avec bande": "Hamstring stretch with the band", "Ouverture latérale": "Side leg opening", "Passages d'épaules avec bande": "Shoulder pass-throughs with the band", "Pigeon": "Pigeon pose"
+  };
+  const EN_SUF = {
+    "jambe gauche devant": "left leg forward", "jambe droite devant": "right leg forward", "côté gauche": "left side", "côté droit": "right side",
+    "genoux à gauche": "knees to the left", "genoux à droite": "knees to the right", "bras gauche": "left arm", "bras droit": "right arm",
+    "sur le pied gauche": "on the left foot", "sur le pied droit": "on the right foot", "jambe gauche": "left leg", "jambe droite": "right leg",
+    "échauffement": "warm-up", "rythme moyen": "steady pace", "retour au calme": "cool-down"
+  };
+  function en(n) {
+    if (EN_FULL[n]) return EN_FULL[n];
+    const i = n.indexOf(", "), base = i < 0 ? n : n.slice(0, i), suf = i < 0 ? "" : n.slice(i + 2);
+    const s = EN_SUF[suf] || suf.replace(/^ronde /, "round ");
+    return (EN_BASE[base] || base) + (suf ? ", " + s : "");
+  }
+  const EN_CUE = {
+    "Sur la planche, frappe doucement. Le but, c'est de rester sur la planche.": "On the board, hit gently. The goal is to stay on the board.",
+    "Frappes continues. Genoux souples.": "Continuous hits. Soft knees.",
+    "Une minute continue. Respire.": "One continuous minute. Breathe.",
+    "Une minute à fond, mais contrôlée.": "One minute all out, but controlled.",
+    "À quatre pattes. Arrondis le dos en expirant, creuse-le en inspirant.": "On all fours. Round your back as you exhale, arch it as you inhale.",
+    "Orteils retournés, pousse les hanches vers le haut. Pédale doucement les talons.": "Tuck your toes and push your hips up. Gently pedal your heels.",
+    "Du chien, avance le pied gauche entre les mains. Jambe arrière tendue. Inspire en montant, bras ouverts, expire en redescendant.": "From downward dog, step your left foot between your hands. Back leg straight. Inhale as you rise, arms open. Exhale as you lower.",
+    "Mains au sol, recule le pied gauche, avance le droit. Inspire en montant, bras ouverts, expire en redescendant.": "Hands down, step the left foot back and the right foot forward. Inhale as you rise, arms open. Exhale as you lower.",
+    "Mains au sol, recule le pied avant, pose les avant-bras. Corps bien droit, respire. Genoux au sol au besoin.": "Hands down, step the front foot back and lower onto your forearms. Body in one straight line, breathe. Knees down if needed.",
+    "Dépose les hanches au sol, reste sur les avant-bras. Ouvre la poitrine, épaules loin des oreilles.": "Lower your hips to the floor and stay on your forearms. Open your chest, shoulders away from your ears.",
+    "Pousse les fesses vers les talons. Respire dans le dos.": "Sink your hips back toward your heels. Breathe into your back.",
+    "Roule sur le dos. Cheville gauche sur le genou droit, tire doucement vers toi.": "Roll onto your back. Left ankle over the right knee, and gently pull toward you.",
+    "Change de côté : cheville droite sur le genou gauche.": "Switch sides: right ankle over the left knee.",
+    "Laisse tomber les deux genoux à gauche. Regard vers la droite, épaules au sol.": "Let both knees fall to the left. Look to the right, shoulders on the floor.",
+    "Ramène les genoux au centre, puis à droite. Regard vers la gauche.": "Bring your knees back to center, then to the right. Look to the left.",
+    "Allonge les jambes, bras le long du corps. Respire lentement.": "Stretch out your legs, arms by your sides. Breathe slowly.",
+    "Très facile. Jambes, puis dos, puis bras.": "Very easy. Legs, then back, then arms.",
+    "Tu peux encore parler, en phrases courtes.": "You can still talk, in short sentences.",
+    "Facile. Laisse le souffle redescendre.": "Easy. Let your breathing settle.",
+    "Poids de 8 livres contre la poitrine. Descends comme pour t'asseoir.": "Eight-pound weight against your chest. Lower as if you were sitting down.",
+    "Main droite sur une chaise. Tire le coude vers la hanche.": "Right hand on a chair. Pull your elbow toward your hip.",
+    "Main gauche sur la chaise. Tire le coude vers la hanche.": "Left hand on the chair. Pull your elbow toward your hip.",
+    "Sur le dos, pousse dans les talons, serre les fessiers en haut.": "On your back, push through your heels and squeeze your glutes at the top.",
+    "Poids de 5 livres. Pousse au-dessus de la tête sans cambrer.": "Five-pound weights. Press overhead without arching your back.",
+    "Bras tendus devant, ouvre la bande jusqu'à la poitrine.": "Arms straight out in front, pull the band apart to your chest.",
+    "Corps bien droit. Genoux au sol au besoin.": "Body in one straight line. Knees down if needed.",
+    "Bravo. Respire et relâche tout.": "Well done. Breathe and let everything go.",
+    "Doucement, au rythme de ta respiration.": "Gently, in time with your breath.",
+    "Trois salutations lentes, à ton rythme.": "Three slow salutations, at your own pace.",
+    "Genou avant au-dessus de la cheville, bras longs.": "Front knee over the ankle, arms long.",
+    "Avant-bras sur la cuisse, bras du haut vers l'avant.": "Forearm on your thigh, top arm reaching forward.",
+    "Jambes tendues, ouvre la poitrine vers le plafond.": "Legs straight, open your chest toward the ceiling.",
+    "Fesses vers l'arrière, poids dans les talons.": "Hips back, weight in your heels.",
+    "Laisse pendre la tête, genoux souples.": "Let your head hang, knees soft.",
+    "Regard sur un point fixe.": "Fix your gaze on one point.",
+    "Mains près du mur au besoin. Genoux souples.": "Hands near the wall if needed. Soft knees.",
+    "Lents et contrôlés.": "Slow and controlled.",
+    "Avant-arrière, puis gauche-droite, doucement.": "Front to back, then side to side, gently.",
+    "Yeux sur un point fixe.": "Eyes on one fixed point.",
+    "Couchée, bande autour du pied, jambe vers le plafond.": "Lying down, band around your foot, leg toward the ceiling.",
+    "Même position, ouvre la jambe sur le côté.": "Same position, open the leg out to the side.",
+    "Bande tenue large, passe lentement les bras vers l'arrière et reviens.": "Hold the band wide, slowly bring your arms overhead and behind you, then come back.",
+    "Laisse les hanches descendre.": "Let your hips sink.",
+    "Bras le long du corps. Respire lentement.": "Arms by your sides. Breathe slowly.",
+    "Trouve ton équilibre avant de frapper.": "Find your balance before you start hitting."
+  };
+  const enCue = (c) => (c && EN_CUE[c]) || "";
+
+  // ---------- Contenu des séances ----------
+  const T = (n, t, cue, tag) => ({ n, t, cue, tag });
+  const R = (n, reps, cue, tag) => ({ n, reps, cue, tag });
+  const rest = (t) => ({ rest: true, t, n: "Repos" });
+
+  const LEVELS = {
+    1: "Niveau 1 : rester sur la planche en frappant doucement, sans enchaîner. 2 × 1 min.",
+    2: "Niveau 2 : frappes continues. 3 × 30 s, 30 s de repos.",
+    3: "Niveau 3 : une minute continue. 2 × 1 min, 30 s de repos.",
+    4: "Niveau 4 : 3 rondes d'une minute, 30 s de repos."
+  };
+
+  function combo(level) {
+    const tag = "Combo";
+    const sets = { 1: [2, 60], 2: [3, 30], 3: [2, 60], 4: [3, 60] }[level];
+    const cues = {
+      1: "Sur la planche, frappe doucement. Le but, c'est de rester sur la planche.",
+      2: "Frappes continues. Genoux souples.",
+      3: "Une minute continue. Respire.",
+      4: "Une minute à fond, mais contrôlée."
+    };
+    const out = [];
+    for (let i = 1; i <= sets[0]; i++) {
+      out.push(T("Combo planche + balle, ronde " + i, sets[1], cues[level], tag));
+      if (i < sets[0]) out.push(rest(30));
+    }
+    return out;
+  }
+
+  function buildSessions(level) {
+    const plancher = [
+      // Enchaînement sans retour en arrière : à quatre pattes, debout, au sol sur le ventre, puis sur le dos jusqu'à la fin.
+      T("Chat-vache", 40, "À quatre pattes. Arrondis le dos en expirant, creuse-le en inspirant."),
+      T("Chien tête en bas", 30, "Orteils retournés, pousse les hanches vers le haut. Pédale doucement les talons."),
+      T("Guerrier dynamique, jambe gauche devant", 30, "Du chien, avance le pied gauche entre les mains. Jambe arrière tendue. Inspire en montant, bras ouverts, expire en redescendant."),
+      T("Guerrier dynamique, jambe droite devant", 30, "Mains au sol, recule le pied gauche, avance le droit. Inspire en montant, bras ouverts, expire en redescendant."),
+      T("Planche sur les avant-bras", 20, "Mains au sol, recule le pied avant, pose les avant-bras. Corps bien droit, respire. Genoux au sol au besoin."),
+      T("Sphinx", 25, "Dépose les hanches au sol, reste sur les avant-bras. Ouvre la poitrine, épaules loin des oreilles."),
+      T("Posture de l'enfant", 25, "Pousse les fesses vers les talons. Respire dans le dos."),
+      T("Figure 4 couchée, côté gauche", 30, "Roule sur le dos. Cheville gauche sur le genou droit, tire doucement vers toi."),
+      T("Figure 4 couchée, côté droit", 30, "Change de côté : cheville droite sur le genou gauche."),
+      T("Torsion couchée, genoux à gauche", 25, "Laisse tomber les deux genoux à gauche. Regard vers la droite, épaules au sol."),
+      T("Torsion couchée, genoux à droite", 25, "Ramène les genoux au centre, puis à droite. Regard vers la gauche."),
+      T("Sur le dos, respiration", 25, "Allonge les jambes, bras le long du corps. Respire lentement.")
+    ];
+
+    const seanceA = [
+      // spm : cadence visée, en coups par minute (le tempo se règle pendant la séance).
+      Object.assign(T("Rameur, échauffement", 120, "Très facile. Jambes, puis dos, puis bras.", "Rameur"), { spm: 18 }),
+      Object.assign(T("Rameur, rythme moyen", 300, "Tu peux encore parler, en phrases courtes.", "Rameur"), { spm: 22 }),
+      Object.assign(T("Rameur, retour au calme", 60, "Facile. Laisse le souffle redescendre.", "Rameur"), { spm: 18 })
+    ];
+    for (let r = 1; r <= 2; r++) {
+      const tag = "Tour " + r + " sur 2";
+      seanceA.push(
+        R("Squat goblet", 10, "Poids de 8 livres contre la poitrine. Descends comme pour t'asseoir.", tag), rest(30),
+        R("Rowing penché, bras gauche", 10, "Main droite sur une chaise. Tire le coude vers la hanche.", tag),
+        R("Rowing penché, bras droit", 10, "Main gauche sur la chaise. Tire le coude vers la hanche.", tag), rest(30),
+        R("Pont fessier", 12, "Sur le dos, pousse dans les talons, serre les fessiers en haut.", tag), rest(30),
+        R("Presse aux épaules", 10, "Poids de 5 livres. Pousse au-dessus de la tête sans cambrer.", tag), rest(30),
+        R("Écartés avec bande", 15, "Bras tendus devant, ouvre la bande jusqu'à la poitrine.", tag), rest(30),
+        T("Planche sur les avant-bras", 25, "Corps bien droit. Genoux au sol au besoin.", tag)
+      );
+      if (r === 1) seanceA.push(rest(60));
+    }
+    seanceA.push(rest(20), ...combo(level), T("Posture de l'enfant", 60, "Bravo. Respire et relâche tout.", "Retour au calme"));
+
+    const seanceB = [
+      T("Chat-vache", 60, "Doucement, au rythme de ta respiration.", "Réveil"),
+      T("Salutations au soleil", 180, "Trois salutations lentes, à ton rythme.", "Réveil"),
+      T("Guerrier 2, côté gauche", 30, "Genou avant au-dessus de la cheville, bras longs.", "Flow debout"),
+      T("Angle latéral, côté gauche", 30, "Avant-bras sur la cuisse, bras du haut vers l'avant.", "Flow debout"),
+      T("Triangle, côté gauche", 30, "Jambes tendues, ouvre la poitrine vers le plafond.", "Flow debout"),
+      T("Guerrier 2, côté droit", 30, "Genou avant au-dessus de la cheville, bras longs.", "Flow debout"),
+      T("Angle latéral, côté droit", 30, "Avant-bras sur la cuisse, bras du haut vers l'avant.", "Flow debout"),
+      T("Triangle, côté droit", 30, "Jambes tendues, ouvre la poitrine vers le plafond.", "Flow debout"),
+      T("Chaise", 30, "Fesses vers l'arrière, poids dans les talons.", "Flow debout"),
+      T("Flexion avant jambes écartées", 30, "Laisse pendre la tête, genoux souples.", "Flow debout"),
+      T("Arbre, sur le pied gauche", 30, "Regard sur un point fixe.", "Flow debout"),
+      T("Arbre, sur le pied droit", 30, "Regard sur un point fixe.", "Flow debout"),
+      T("Équilibre sur la planche", 60, "Mains près du mur au besoin. Genoux souples.", "Balance board"),
+      T("Mini-squats sur la planche", 60, "Lents et contrôlés.", "Balance board"),
+      T("Bascules contrôlées", 60, "Avant-arrière, puis gauche-droite, doucement.", "Balance board"),
+      T("Équilibre, bras croisés", 60, "Yeux sur un point fixe.", "Balance board"),
+      T("Ischio-jambiers avec bande, jambe gauche", 45, "Couchée, bande autour du pied, jambe vers le plafond.", "Étirements"),
+      T("Ischio-jambiers avec bande, jambe droite", 45, "Couchée, bande autour du pied, jambe vers le plafond.", "Étirements"),
+      T("Ouverture latérale, jambe gauche", 30, "Même position, ouvre la jambe sur le côté.", "Étirements"),
+      T("Ouverture latérale, jambe droite", 30, "Même position, ouvre la jambe sur le côté.", "Étirements"),
+      R("Passages d'épaules avec bande", 10, "Bande tenue large, passe lentement les bras vers l'arrière et reviens.", "Étirements"),
+      T("Pigeon, côté gauche", 45, "Laisse les hanches descendre.", "Étirements"),
+      T("Pigeon, côté droit", 45, "Laisse les hanches descendre.", "Étirements"),
+      rest(20), ...combo(level),
+      T("Sur le dos, respiration", 60, "Bras le long du corps. Respire lentement.", "Fin")
+    ];
+
+    const comboSeul = [T("Équilibre sur la planche", 30, "Trouve ton équilibre avant de frapper.", "Combo"), rest(10), ...combo(level)];
+
+    return [
+      { id: "plancher", name: "Le plancher", desc: "Yoga doux, presque tous les jours.", steps: plancher },
+      { id: "a", name: "Séance A", desc: "Rameur, renforcement, puis combo.", steps: seanceA },
+      { id: "b", name: "Séance B", desc: "Yoga, mobilité, balance board, puis combo.", steps: seanceB },
+      { id: "combo", name: "Combo seulement", desc: "Planche + balle frontale, pour le plaisir.", steps: comboSeul }
+    ];
+  }
+
+  // ---------- Préférences ----------
+  const prefs = { level: 1, voiceOn: true, voiceName: "", rate: 1, tempoOn: true, tempoAdj: 0 };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem("minuteur-prefs") || "{}")); } catch (e) {}
+  function savePrefs() { try { localStorage.setItem("minuteur-prefs", JSON.stringify(prefs)); } catch (e) {} }
+
+  // ---------- Voix ----------
+  const hasSpeech = "speechSynthesis" in window;
+  let voices = [];
+  const voiceSel = document.getElementById("voiceSel");
+  const diag = { state: "pas encore testée", allVoices: 0 };
+  function updateDiag() {
+    const el = document.getElementById("diag");
+    if (!el) return;
+    if (!hasSpeech) { el.textContent = "Diagnostic : ce navigateur n'offre pas la synthèse vocale."; return; }
+    el.textContent = "Diagnostic : " + voices.length + " voix anglaises sur " + diag.allVoices + " · état : " + diag.state;
+  }
+  function loadVoices() {
+    if (!hasSpeech) return;
+    const raw = speechSynthesis.getVoices();
+    diag.allVoices = raw.length;
+    const all = raw.filter(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith("en"));
+    all.sort((a, b) => (b.lang.toLowerCase().replace("_", "-") === "en-ca") - (a.lang.toLowerCase().replace("_", "-") === "en-ca"));
+    voices = all;
+    voiceSel.innerHTML = "";
+    const d = document.createElement("option"); d.textContent = "Voix du système (recommandé sur téléphone)"; d.value = ""; voiceSel.appendChild(d);
+    voices.forEach(v => {
+      const o = document.createElement("option");
+      o.value = v.name; o.textContent = v.name + " (" + v.lang + ")";
+      voiceSel.appendChild(o);
+    });
+    voiceSel.value = (prefs.voiceName && voices.some(v => v.name === prefs.voiceName)) ? prefs.voiceName : "";
+    updateDiag();
+  }
+  if (hasSpeech) {
+    loadVoices();
+    try { speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
+    setTimeout(loadVoices, 800);
+  } else {
+    document.getElementById("voiceNote").textContent = "Ce navigateur ne permet pas la voix ici. Les bips et l'affichage fonctionnent quand même.";
+  }
+  function makeUtterance(text) {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = prefs.voiceName ? voices.find(x => x.name === prefs.voiceName) : null;
+    if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
+    u.rate = Number(prefs.rate) || 1;
+    u.onstart = () => { diag.state = "fonctionne"; updateDiag(); };
+    u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { diag.state = "erreur (" + e.error + ")"; updateDiag(); } };
+    return u;
+  }
+  // Sur Android, cancel() suivi immédiatement de speak() fait souvent taire la voix :
+  // on ne coupe que si quelque chose parle déjà, puis on attend un court instant.
+  function speak(text, direct) {
+    if (!prefs.voiceOn || !hasSpeech) return;
+    try {
+      const synth = speechSynthesis;
+      const busy = synth.speaking || synth.pending;
+      if (direct || !busy) {
+        synth.resume();
+        synth.speak(makeUtterance(text));
+        return;
+      }
+      synth.cancel();
+      setTimeout(() => { try { synth.resume(); synth.speak(makeUtterance(text)); } catch (e) {} }, 120);
+    } catch (e) { diag.state = "erreur"; updateDiag(); }
+  }
+  // Appelé directement dans un toucher : débloque la voix sur les navigateurs mobiles.
+  function unlockSpeech() {
+    if (!hasSpeech) return;
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "en-US"; speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  // ---------- Bips ----------
+  let actx = null;
+  function initAudio() {
+    try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {}
+  }
+  function beep(freq, ms) {
+    if (!actx) return;
+    try {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.35, actx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + ms / 1000);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + ms / 1000 + 0.05);
+    } catch (e) {}
+  }
+
+  // Bip programmé à l'avance (delay en secondes) : sert au tempo du rameur.
+  function beepAt(freq, ms, delay, gain) {
+    if (!actx) return;
+    try {
+      const t = actx.currentTime + Math.max(0, delay);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = freq; o.type = "triangle";
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.05);
+    } catch (e) {}
+  }
+
+  // ---------- Écran allumé ----------
+  let wakeLock = null;
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  function releaseAwake() { try { if (wakeLock) wakeLock.release(); } catch (e) {} wakeLock = null; }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && run.active) keepAwake(); });
+
+  // ---------- Utilitaires ----------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const PREP = 7;
+  const estimate = (steps) => steps.reduce((sum, s) => sum + (s.reps ? s.reps * 4 + 5 : s.t + (s.rest ? 0 : PREP)), 0);
+  function show(id) { document.body.dataset.view = id; ["home", "run", "done", "moves"].forEach(v => $(v).classList.toggle("on", v === id)); window.scrollTo(0, 0); }
+
+  // ---------- Accueil ----------
+  const MUSIC = {
+    plancher: ["lofi calme", "https://open.spotify.com/playlist/0Ti1NHvNBQ6EOWUT3CAu4r"],
+    a: ["funk énergique", "https://open.spotify.com/playlist/0tRUHU4JzdATcywYehPZJ6"],
+    b: ["instrumental posé", "https://open.spotify.com/playlist/6XfPl8nCNsJEGxD1An1z5p"],
+    combo: ["funk énergique", "https://open.spotify.com/playlist/0tRUHU4JzdATcywYehPZJ6"]
+  };
+  // Lien vers la liste Spotify de la séance : la musique joue dans Spotify, le minuteur guide par-dessus.
+  function addMusic(list, s) {
+    const m = MUSIC[s.id]; if (!m) return;
+    const a = document.createElement("a");
+    a.className = "music"; a.href = m[1]; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = "<span>Musique</span><b></b><i aria-hidden=\"true\">Spotify \u2197</i>";
+    a.querySelector("b").textContent = m[0];
+    a.setAttribute("aria-label", "Ouvrir dans Spotify la liste de musique pour " + s.name + " : " + m[0]);
+    list.appendChild(a);
+  }
+  function renderHome() {
+    const sessions = buildSessions(prefs.level);
+    const list = $("list"); list.innerHTML = "";
+    sessions.forEach(s => {
+      const card = document.createElement("div"); card.className = "sess " + s.id;
+      const b = document.createElement("button");
+      b.className = "go";
+      const nb = s.steps.filter(x => !x.rest).length;
+      b.innerHTML = "<h2></h2><p></p><span class=\"dur\"></span>";
+      b.querySelector("h2").textContent = s.name;
+      b.querySelector("p").textContent = s.desc + " " + nb + " exercices.";
+      b.querySelector(".dur").innerHTML = Math.round(estimate(s.steps) / 60) + "<small>min</small>";
+      b.setAttribute("aria-label", "Commencer " + s.name + ", environ " + Math.round(estimate(s.steps) / 60) + " minutes");
+      b.addEventListener("click", () => start(s)); card.appendChild(b); addMusic(card, s); list.appendChild(card);
+    });
+    const lv = $("levels"); lv.innerHTML = "";
+    [1, 2, 3, 4].forEach(n => {
+      const b = document.createElement("button");
+      b.textContent = n; b.id = "lvl" + n;
+      b.setAttribute("aria-pressed", String(prefs.level === n));
+      b.addEventListener("click", () => { prefs.level = n; savePrefs(); renderHome(); });
+      lv.appendChild(b);
+    });
+    $("lvlHelp").textContent = LEVELS[prefs.level];
+    const vb = $("voiceOn");
+    vb.setAttribute("aria-pressed", String(prefs.voiceOn));
+    vb.textContent = prefs.voiceOn ? "Voix activée" : "Voix désactivée";
+    $("rateSel").value = String(prefs.rate);
+  }
+  $("voiceOn").addEventListener("click", () => { prefs.voiceOn = !prefs.voiceOn; savePrefs(); renderHome(); });
+  $("testVoice").addEventListener("click", () => {
+    initAudio(); beep(880, 150);
+    if (!hasSpeech) { updateDiag(); return; }
+    diag.state = "test envoyé, en attente…"; updateDiag();
+    try { speechSynthesis.cancel(); } catch (e) {}
+    const was = prefs.voiceOn; prefs.voiceOn = true;
+    speak("Hello! I will guide you through your session. Cat-cow, 45 seconds.", true);
+    prefs.voiceOn = was;
+    setTimeout(() => { if (diag.state.startsWith("test envoyé")) { diag.state = "aucun son reçu du navigateur"; updateDiag(); } }, 4000);
+  });
+  voiceSel.addEventListener("change", () => { prefs.voiceName = voiceSel.value; savePrefs(); });
+  $("rateSel").addEventListener("change", (e) => { prefs.rate = Number(e.target.value); savePrefs(); });
+
+  // ---------- Moteur de séance ----------
+  const run = { active: false, session: null, idx: 0, phase: "work", endAt: 0, remaining: 0, total: 0, paused: false, timer: null, lastSec: null, startedAt: 0 };
+  const CIRC = 2 * Math.PI * 52;
+  $("arc").style.strokeDasharray = CIRC;
+
+  function start(session) {
+    initAudio(); unlockSpeech(); keepAwake();
+    run.active = true; run.session = session; run.idx = 0; run.paused = false; run.startedAt = Date.now();
+    $("runTitle").textContent = session.name;
+    show("run");
+    enterStep(true);
+    clearInterval(run.timer);
+    run.timer = setInterval(tick, 200);
+  }
+
+  function nextWorkName(from) {
+    const st = run.session.steps;
+    for (let i = from; i < st.length; i++) if (!st[i].rest) return st[i].n;
+    return null;
+  }
+
+  function enterStep(first) {
+    const st = run.session.steps;
+    if (run.idx >= st.length) return finish();
+    const s = st[run.idx];
+    run.paused = false; $("pause").textContent = "Pause";
+    run.lastSec = null;
+    const stage = $("stage");
+    stage.dataset.kind = s.reps ? "reps" : "time";
+    $("stepName").textContent = s.n;
+    $("cue").textContent = s.rest ? "" : (s.cue || "");
+    // Illustration du mouvement (pendant un repos : celle du prochain mouvement).
+    if (window.FIG) {
+      const figStep = s.rest ? st.slice(run.idx + 1).find(x => !x.rest) : s;
+      const fk = figStep ? FIG.keyFor(figStep.n) : null;
+      $("fig").hidden = !fk;
+      $("figCap").textContent = (s.rest && fk) ? "Prochain mouvement" : "";
+      FIG.mount($("figSvg"), fk, !!fk && /droit/.test(figStep.n), s.spm ? tempoPhase : null);
+      $("figSvg").setAttribute("aria-label", fk ? "Illustration : " + figStep.n : "");
+    }
+    const hasTempo = !!s.spm;
+    $("tempo").hidden = !hasTempo; $("tempoHelp").hidden = !hasTempo;
+    stage.classList.toggle("has-tempo", hasTempo);
+    if (hasTempo) drawTempo();
+    const nx = nextWorkName(run.idx + 1);
+    $("next").innerHTML = nx ? "Prochain : <b></b>" : "Dernier exercice!";
+    if (nx) $("next").querySelector("b").textContent = nx;
+    $("count").textContent = (run.idx + 1) + " / " + st.length;
+    $("barFill").style.width = (run.idx / st.length * 100) + "%";
+
+    if (s.rest) {
+      setPhase("rest", s.t);
+      const upcoming = nextWorkName(run.idx + 1);
+      speak("Rest, " + s.t + " seconds." + (upcoming ? " Next: " + en(upcoming) + "." : ""));
+    } else if (s.reps) {
+      run.phase = "reps"; stage.dataset.phase = "work";
+      $("pill").textContent = s.tag || "Exercice";
+      $("big").innerHTML = s.reps + "<small>répétitions</small>";
+      $("arc").style.strokeDashoffset = 0;
+      run.endAt = Date.now();
+      speak(en(s.n) + ", " + s.reps + " reps. " + enCue(s.cue) + " Tap the button when you are done.");
+    } else {
+      setPhase("prep", first ? PREP + 3 : PREP);
+      speak((first ? "Let's begin. " : "") + en(s.n) + ", " + s.t + " seconds. " + enCue(s.cue) + (s.spm ? " Pace: " + spmOf(s) + " strokes per minute." : ""));
+    }
+  }
+
+  function setPhase(phase, secs) {
+    run.phase = phase; run.total = secs; run.remaining = secs;
+    run.tAnchor = 0; run.tSched = -1;
+    run.endAt = Date.now() + secs * 1000;
+    const s = run.session.steps[run.idx];
+    $("stage").dataset.phase = phase === "prep" ? "prep" : (phase === "rest" ? "rest" : "work");
+    $("pill").textContent = phase === "prep" ? "Prépare-toi" : phase === "rest" ? "Repos" : (s.tag || "Exercice");
+    draw();
+  }
+
+  function draw() {
+    const s = run.session.steps[run.idx];
+    if (run.phase === "reps") {
+      const el = Math.floor((Date.now() - run.endAt) / 1000);
+      $("big").innerHTML = s.reps + "<small>répétitions · " + fmt(el) + "</small>";
+      return;
+    }
+    $("big").textContent = run.phase === "prep" ? Math.ceil(run.remaining) : fmt(Math.ceil(run.remaining));
+    const frac = run.total ? run.remaining / run.total : 0;
+    $("arc").style.strokeDashoffset = CIRC * (1 - frac);
+  }
+
+  function tick() {
+    if (!run.active || run.paused) return;
+    if (run.phase === "reps") { draw(); return; }
+    run.remaining = Math.max(0, (run.endAt - Date.now()) / 1000);
+    const sec = Math.ceil(run.remaining);
+    if (sec !== run.lastSec) {
+      run.lastSec = sec;
+      const s = run.session.steps[run.idx];
+      if (run.phase === "work") {
+        if (run.total >= 120 && sec === Math.round(run.total / 2)) speak("Halfway there.");
+        if (run.total >= 30 && sec === 10) speak("Ten seconds.");
+      }
+      if (run.phase === "rest" && sec === 5) {
+        const up = nextWorkName(run.idx + 1);
+        if (up) speak("Get ready: " + en(up) + ".");
+      }
+      if (sec <= 3 && sec >= 1) beep(660, 120);
+    }
+    draw();
+    scheduleTempo();
+    if (run.remaining <= 0) {
+      if (run.phase === "prep") {
+        beep(990, 280);
+        const s = run.session.steps[run.idx];
+        setPhase("work", s.t);
+        speak("Go!");
+      } else {
+        beep(990, 280);
+        run.idx++;
+        enterStep(false);
+      }
+    }
+  }
+
+  // ---------- Tempo du rameur ----------
+  // Un cycle = tirer (1/3 du temps) puis revenir (2/3). Bip grave au début de la traction, bip aigu à la fin.
+  const DRIVE = 1 / 3;
+  const curStep = () => (run.session ? run.session.steps[run.idx] : null);
+  const spmOf = (s) => Math.min(32, Math.max(14, s.spm + (Number(prefs.tempoAdj) || 0)));
+  function workElapsed() { return run.total - (run.paused ? run.remaining : Math.max(0, (run.endAt - Date.now()) / 1000)); }
+  function tempoPhase() {
+    const s = curStep();
+    if (!run.active || run.phase !== "work" || !s || !s.spm) return null;
+    const x = (workElapsed() - run.tAnchor) / (60 / spmOf(s));
+    return x - Math.floor(x);
+  }
+  function scheduleTempo() {
+    const s = curStep();
+    if (!actx || !prefs.tempoOn || !run.active || run.paused || run.phase !== "work" || !s || !s.spm) return;
+    const period = 60 / spmOf(s), now = workElapsed(), horizon = Math.min(now + 0.45, run.total - 0.3);
+    let n = Math.max(0, Math.floor((Math.max(run.tSched, now) - run.tAnchor) / period));
+    for (; ; n++) {
+      const a = run.tAnchor + n * period, b = a + period * DRIVE;
+      if (a > horizon) break;
+      if (a > run.tSched && a >= now - 0.05) beepAt(392, 120, a - now, 0.34);
+      if (b <= horizon && b > run.tSched && b >= now - 0.05) beepAt(659, 70, b - now, 0.15);
+    }
+    if (horizon > run.tSched) run.tSched = horizon;
+  }
+  function drawTempo() {
+    const s = curStep(); if (!s || !s.spm) return;
+    $("tVal").textContent = spmOf(s) + " coups/min";
+    const b = $("tSound");
+    b.setAttribute("aria-pressed", String(!!prefs.tempoOn));
+    b.textContent = prefs.tempoOn ? "Bip" : "Muet";
+    b.setAttribute("aria-label", prefs.tempoOn ? "Bip du tempo activé" : "Bip du tempo coupé");
+  }
+  function nudgeTempo(d) {
+    const s = curStep(); if (!s || !s.spm) return;
+    const before = spmOf(s);
+    prefs.tempoAdj = (Number(prefs.tempoAdj) || 0) + d;
+    if (spmOf(s) === before) { prefs.tempoAdj -= d; return; }
+    if (run.phase === "work") { run.tAnchor = workElapsed(); run.tSched = run.tAnchor - 0.001; }
+    savePrefs(); drawTempo();
+  }
+  $("tMinus").addEventListener("click", () => nudgeTempo(-1));
+  $("tPlus").addEventListener("click", () => nudgeTempo(1));
+  $("tSound").addEventListener("click", () => { prefs.tempoOn = !prefs.tempoOn; initAudio(); savePrefs(); drawTempo(); });
+
+  function finish() {
+    run.active = false; clearInterval(run.timer); releaseAwake();
+    $("barFill").style.width = "100%";
+    const mins = Math.max(1, Math.round((Date.now() - run.startedAt) / 60000));
+    $("doneText").textContent = run.session.name + " terminée.";
+    $("doneTime").textContent = mins + " min";
+    show("done");
+    speak("Well done, session complete! One more in the chain.");
+  }
+
+  function stop() {
+    run.active = false; clearInterval(run.timer); releaseAwake();
+    if (hasSpeech) try { speechSynthesis.cancel(); } catch (e) {}
+    renderHome(); show("home");
+  }
+
+  $("doneBtn").addEventListener("click", () => { beep(990, 200); run.idx++; enterStep(false); });
+  $("skip").addEventListener("click", () => {
+    if (!run.active) return;
+    const s = run.session.steps[run.idx];
+    if (run.phase === "prep" && s && !s.rest && !s.reps) { setPhase("work", s.t); speak("Go!"); return; }
+    run.idx++; enterStep(false);
+  });
+  $("prev").addEventListener("click", () => { if (!run.active) return; run.idx = Math.max(0, run.idx - 1); enterStep(false); });
+  $("pause").addEventListener("click", () => {
+    if (!run.active || run.phase === "reps") return;
+    if (!run.paused) {
+      run.paused = true; run.remaining = Math.max(0, (run.endAt - Date.now()) / 1000);
+      $("pause").textContent = "Reprendre"; speak("Paused.");
+    } else {
+      run.paused = false; run.endAt = Date.now() + run.remaining * 1000;
+      $("pause").textContent = "Pause"; initAudio(); speak("Resuming.");
+    }
+  });
+  $("quit").addEventListener("click", stop);
+
+  // ---------- Galerie des mouvements ----------
+  let movesBuilt = false;
+  function buildMoves() {
+    if (movesBuilt || !window.FIG) return;
+    movesBuilt = true;
+    const box = $("movesList");
+    buildSessions(prefs.level).filter(s => s.id !== "combo").forEach(s => {
+      const h = document.createElement("h2"); h.textContent = s.name; box.appendChild(h);
+      const grid = document.createElement("div"); grid.className = "moves-grid"; box.appendChild(grid);
+      const seen = {};
+      s.steps.forEach(step => {
+        if (step.rest) return;
+        const k = FIG.keyFor(step.n);
+        if (!k || seen[k]) return;
+        seen[k] = true;
+        const c = document.createElement("div"); c.className = "mv";
+        c.innerHTML = "<div class=\"dawn\"><svg class=\"fg\" viewBox=\"0 -14 200 142\" role=\"img\"></svg></div><h3></h3><p></p>";
+        c.querySelector("h3").textContent = FIG.P[k].t;
+        c.querySelector("p").textContent = k === "combo" ? "Sur la planche, frappe la balle. Genoux souples." : (step.cue || "");
+        c.querySelector("svg").setAttribute("aria-label", "Illustration : " + FIG.P[k].t);
+        grid.appendChild(c);
+        FIG.mount(c.querySelector("svg"), k, false);
+      });
+    });
+  }
+  $("seeMoves").addEventListener("click", () => { buildMoves(); show("moves"); });
+  $("movesBack").addEventListener("click", () => show("home"));
+  $("home2").addEventListener("click", () => { renderHome(); show("home"); });
+
+  renderHome();
+})();
+</script>
+<script src="../commun/sauvegarde.js" data-app="activite-physique" data-cles="minuteur-prefs"></script>
+</body>
+</html>
