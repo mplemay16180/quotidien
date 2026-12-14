@@ -14,6 +14,8 @@ Un coach de mise en forme à la maison : séances guidées à la voix, avec minu
 ## Notes techniques
 
 - Deux fichiers : `index.html` et `fond.jpg`. Pour changer la photo, remplacer seulement `fond.jpg`.
+- La photo de fond a été générée par IA (ChatGPT).
+- À l'ordinateur (règle `@media (min-width: 1000px)`), la photo occupe la gauche en pleine hauteur ; le fondu vers l'indigo commence après le soleil (47vh) et finit au bord de l'image (56vh).
 - Poses : objet `P` du script `FIG`, `F(tête, épaules, hanches, bras 1, bras 2, jambe 1, jambe 2, options)`. `y: 1` marque une pose de yoga. Dessin dans `body()`, passage d'une pose à l'autre dans `mix()` (rotation des articulations, les membres gardent leur longueur).
 - Couleurs : jetons dans `:root` ; silhouettes : règles `.fg …`.
 - Préférences : clé `minuteur-prefs` (aussi lue par Recettes pour choisir la voix).

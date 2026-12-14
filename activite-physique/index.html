@@ -153,11 +153,11 @@ select { background: var(--solid); border: 1px solid var(--line); border-radius:
 #done .stat { font-family: var(--display); font-weight: 700; font-size: 3.2rem; color: var(--rest); font-variant-numeric: tabular-nums; }
 #done .btn { align-self: center; padding: 14px 28px; }
 
-/* À l'ordinateur : la photo garde sa place à gauche, pleine hauteur, et se fond dans l'indigo; le contenu se range à droite. */
+/* À l'ordinateur : la photo garde sa place à gauche, pleine hauteur, soleil compris, et se fond dans l'indigo juste après; le contenu se range à droite. */
 @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
   body::before { background-position: left center; background-size: auto 100%; }
-  body::after, body:not([data-view="home"])::after { background: linear-gradient(90deg, rgba(23, 18, 58, 0.08) 0, rgba(23, 18, 58, 0.3) 34vh, var(--bg) 56vh); }
-  .view { margin: 0 auto 0 calc(56vh + 4vw); }
+  body::after, body:not([data-view="home"])::after { background: linear-gradient(90deg, rgba(23, 18, 58, 0.05) 0, rgba(23, 18, 58, 0.1) 47vh, var(--bg) 56vh); }
+  .view { margin: 0 auto 0 calc(58vh + 4vw); }
   .hero { padding-bottom: 20px; text-shadow: none; }
   .hero .sub { max-width: 44ch; }
 }
