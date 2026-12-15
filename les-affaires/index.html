@@ -100,6 +100,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(4,30,20
 .card.garder{border-left:6px solid #a7b5ae}
 .perso[hidden],[hidden]{display:none!important}
 .perso .f-md,.perso .f-mr{display:none}
+.perso .u-s,.perso .u-j,.perso .u-m{display:none}
+.perso[data-k="s"] .u-s,.perso[data-k="j"] .u-j,.perso[data-k="m"] .u-m,.perso[data-k="md"] .u-m,.perso[data-k="mr"] .u-m{display:inline}
 .perso[data-k="md"] .f-md,.perso[data-k="mr"] .f-mr{display:grid}
 .chips.modes{align-items:center}
 .chips.modes .eyebrow{margin:0 4px 0 0}
@@ -191,7 +193,7 @@ function recPerso(P,r){
   var jours=JOURS.map(function(j,i){ return [String(i),j]; });
   return '<div class="egrid perso" id="'+P+'-rp" data-k="'+k+'"'+(estPreset||!p?' hidden':'')+'>'
     + '<div class="field"><label for="'+P+'-rk">Type</label><select id="'+P+'-rk">'+opts(types,k)+'</select></div>'
-    + '<div class="field"><label for="'+P+'-rn">Tous les N</label><input id="'+P+'-rn" type="number" min="1" max="52" value="'+n+'"></div>'
+    + '<div class="field"><label for="'+P+'-rn"><span class="u-s">Aux combien de semaines</span><span class="u-j">Aux combien de jours</span><span class="u-m">Aux combien de mois (1 = chaque mois)</span></label><input id="'+P+'-rn" type="number" min="1" max="52" value="'+n+'"></div>'
     + '<div class="field f-md"><label for="'+P+'-rx">Jour du mois</label><input id="'+P+'-rx" type="number" min="1" max="31" value="'+x+'"></div>'
     + '<div class="field f-mr"><label for="'+P+'-rr">Rang</label><select id="'+P+'-rr">'+opts(RANGS,String(rang))+'</select></div>'
     + '<div class="field f-mr"><label for="'+P+'-rj">Jour</label><select id="'+P+'-rj">'+opts(jours,String(jour))+'</select></div>'
