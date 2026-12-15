@@ -92,6 +92,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(4,30,20
 .wait{color:#9ad7ff;font-weight:700}
 .tnote{color:var(--muted);font-size:.88rem;white-space:pre-wrap;margin-top:4px;overflow-wrap:anywhere}
 .card.attente{border-left:6px solid #9ad7ff}
+/* Priorites, recurrence personnalisee, modes */
+.prio{font-weight:800;border-radius:6px;padding:1px 6px}
+.prio.p1{background:#ff6b6b;color:#1b0b0b}
+.prio.p2{background:#f2c14e;color:#1f1600}
+.card.urgent{border-left:6px solid #ff6b6b}
+.card.garder{border-left:6px solid #a7b5ae}
+.perso[hidden],[hidden]{display:none!important}
+.perso .f-md,.perso .f-mr{display:none}
+.perso[data-k="md"] .f-md,.perso[data-k="mr"] .f-mr{display:grid}
+.chips.modes{align-items:center}
+.chips.modes .eyebrow{margin:0 4px 0 0}
+.chip.mode.del{padding:6px 9px;margin-left:-4px}
 .egrid{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .field textarea{resize:vertical}
 @media (max-width:480px){.addrow{grid-template-columns:1fr 1fr}.addrow .btn{grid-column:1/-1}}
@@ -103,15 +115,21 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(4,30,20
 </head>
 <body>
 <main id="root"></main>
-<script id="data" type="application/json">{"updated":0,"todo":[],"lastCat":"divers"}</script>
+<script id="data" type="application/json">{"updated":0,"todo":[],"lastCat":"divers","modes":[]}</script>
 <script id="app">(function(){
 "use strict";
 // ---------- Les affaires : registre d'actions ----------
 // Une action : {id, t : texte, c : categorie, d : date AAAA-MM-JJ (echeance ou relance, optionnelle),
-//   w : en attente de (qui), r : recurrence, n : note, f : date ou c'est fait, nx : id de l'occurrence suivante}
+//   w : en attente de (qui), r : recurrence, n : note, f : date ou c'est fait, nx : id de l'occurrence suivante,
+//   p : priorite (1 urgent, 2 important, 3 a garder en vue), a : date ou on y a touche, cr : date de creation, mo : id du mode}
+// Recurrences : Nj (jours), Nm (mois), Ns (semaines), mdX[/N] (le X du mois, aux N mois),
+//   mR-J[/N] (le Re jour J du mois, R 5 = dernier, J 0 dimanche a 6 samedi, aux N mois)
 var APPS=[["Recettes","Cuisine en lot","../recettes/","r"],["Activité physique","Séances guidées","../activite-physique/","c"],["Ménage","Ce qui est dû","../menage/","m"]];
 var CATS=[["auto","Auto","#6ea8fe"],["argent","Argent","#f2c14e"],["sante","Santé","#f38ba8"],["proches","Proches","#c39bf5"],["carriere","Carrière","#f59e5b"],["divers","Divers","#a7b5ae"]];
-var RECS=[["","Aucune"],["7j","Chaque semaine"],["1m","Chaque mois"],["3m","Aux 3 mois"],["6m","Aux 6 mois"],["12m","Chaque année"]];
+var RECS=[["","Aucune"],["7j","Chaque semaine"],["1m","Chaque mois"],["3m","Aux 3 mois"],["6m","Aux 6 mois"],["12m","Chaque année"],["perso","Personnalisée…"]];
+var PRIOS=[["","Normale"],["1","Urgent"],["2","Important"],["3","À garder en vue"]];
+var REVOIR_JOURS=14;
+var RANGS=[["1","1er"],["2","2e"],["3","3e"],["4","4e"],["5","dernier"]];
 var PENSEES=["Une pensée n'est pas un fait. Regarde ce que tu as vraiment fait cette semaine.","L'action vient avant la motivation : commence 2 minutes, l'envie suit.","Pas besoin de tout faire : choisis la prochaine petite chose.","« J'ai raté un jour » ne veut pas dire « j'ai tout raté ». Reprends au prochain.","Qu'est-ce que tu dirais à une amie dans ta situation? Dis-le-toi aussi.","Ce qui compte, c'est la tendance, pas la journée parfaite.","Note une chose qui a bien été aujourd'hui, même petite."];
 function pad(n){ return (n<10?"0":"")+n; }
 function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
@@ -125,26 +143,88 @@ var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], M
 function longDate(s){ var d=parse(s); return JOURS[d.getDay()]+" "+d.getDate()+(d.getDate()===1?"er":"")+" "+MOIS[d.getMonth()]+(d.getFullYear()!==NOW.getFullYear()?" "+d.getFullYear():""); }
 function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function cat(id){ for(var i=0;i<CATS.length;i++) if(CATS[i][0]===id) return CATS[i]; return CATS[CATS.length-1]; }
-function recLabel(r){ for(var i=0;i<RECS.length;i++) if(RECS[i][0]===r) return RECS[i][1]; return ""; }
-function nextDate(base,r){ var n=parseInt(r,10); return /j$/.test(r) ? addDays(base,n) : addMonths(base,n); }
+function parseRec(r){
+  var m;
+  if((m=/^(\d+)([jms])$/.exec(r||""))) return {k:m[2],n:+m[1]};
+  if((m=/^md(\d+)(?:\/(\d+))?$/.exec(r||""))) return {k:"md",x:+m[1],n:+(m[2]||1)};
+  if((m=/^m([1-5])-([0-6])(?:\/(\d+))?$/.exec(r||""))) return {k:"mr",rang:+m[1],jour:+m[2],n:+(m[3]||1)};
+  return null;
+}
+function jourDuMois(an,mois,x){ return new Date(an,mois,Math.min(x,new Date(an,mois+1,0).getDate())); }
+function nieme(an,mois,rang,jour){ // rang 5 = dernier
+  var d;
+  if(rang===5){ d=new Date(an,mois+1,0); while(d.getDay()!==jour) d.setDate(d.getDate()-1); return d; }
+  d=new Date(an,mois,1); while(d.getDay()!==jour) d.setDate(d.getDate()+1); d.setDate(d.getDate()+(rang-1)*7); return d;
+}
+function recLabel(r){
+  for(var i=0;i<RECS.length;i++) if(RECS[i][0]===r) return RECS[i][1];
+  var p=parseRec(r); if(!p) return "";
+  var aux=p.n>1?" aux "+p.n+" mois":"";
+  if(p.k==="j") return p.n===1?"Chaque jour":"Aux "+p.n+" jours";
+  if(p.k==="s") return p.n===1?"Chaque semaine":"Aux "+p.n+" semaines";
+  if(p.k==="m") return p.n===1?"Chaque mois":"Aux "+p.n+" mois";
+  if(p.k==="md") return "Le "+(p.x===1?"1er":p.x)+" du mois"+aux;
+  return "Le "+(p.rang===5?"dernier":RANGS[p.rang-1][1])+" "+JOURS[p.jour]+" du mois"+aux;
+}
+// Prochaine occurrence strictement apres la date de base (AAAA-MM-JJ)
+function nextDate(base,r){
+  var p=parseRec(r); if(!p) return base;
+  if(p.k==="j") return addDays(base,p.n);
+  if(p.k==="s") return addDays(base,7*p.n);
+  if(p.k==="m") return addMonths(base,p.n);
+  var b=parse(base), an=b.getFullYear(), mois=b.getMonth(), c;
+  for(var i=0;i<400;i++){
+    c=p.k==="md"?jourDuMois(an,mois,p.x):nieme(an,mois,p.rang,p.jour);
+    if(ymd(c)>base) return ymd(c);
+    mois+=p.n; an+=Math.floor(mois/12); mois=((mois%12)+12)%12;
+  }
+  return base;
+}
+function calendrier(r){ var p=parseRec(r); return !!p && (p.k==="md" || p.k==="mr"); }
+// Champs de la recurrence personnalisee
+function recPerso(r){
+  var p=parseRec(r), estPreset=RECS.some(function(o){ return o[0]===r; });
+  var k=p && !estPreset ? p.k : "s", n=p && !estPreset ? p.n : 2, x=p && p.k==="md" ? p.x : 1, rang=p && p.k==="mr" ? p.rang : 2, jour=p && p.k==="mr" ? p.jour : 1;
+  var types=[["s","Aux N semaines"],["md","Le X du mois"],["mr","Le Ne jour du mois"],["j","Aux N jours"],["m","Aux N mois"]];
+  var jours=JOURS.map(function(j,i){ return [String(i),j]; });
+  return '<div class="egrid perso" id="e-rp" data-k="'+k+'"'+(estPreset||!p?' hidden':'')+'>'
+    + '<div class="field"><label for="e-rk">Type</label><select id="e-rk">'+opts(types,k)+'</select></div>'
+    + '<div class="field"><label for="e-rn">Tous les N</label><input id="e-rn" type="number" min="1" max="52" value="'+n+'"></div>'
+    + '<div class="field f-md"><label for="e-rx">Jour du mois</label><input id="e-rx" type="number" min="1" max="31" value="'+x+'"></div>'
+    + '<div class="field f-mr"><label for="e-rr">Rang</label><select id="e-rr">'+opts(RANGS,String(rang))+'</select></div>'
+    + '<div class="field f-mr"><label for="e-rj">Jour</label><select id="e-rj">'+opts(jours,String(jour))+'</select></div>'
+    + '</div>';
+}
+function lireRecPerso(){
+  var k=document.getElementById("e-rk").value, n=Math.max(1,Math.min(52,parseInt(document.getElementById("e-rn").value,10)||1));
+  if(k==="md"){ var x=Math.max(1,Math.min(31,parseInt(document.getElementById("e-rx").value,10)||1)); return "md"+x+(n>1?"/"+n:""); }
+  if(k==="mr") return "m"+document.getElementById("e-rr").value+"-"+document.getElementById("e-rj").value+(n>1?"/"+n:"");
+  return n+k;
+}
 function opts(list,sel){ return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===sel?" selected":"")+'>'+esc(o[1])+'</option>'; }).join(""); }
 
 var KEY="ma-liste-v1";
 var state=JSON.parse(document.getElementById("data").textContent);
-try{ var loc=JSON.parse(localStorage.getItem(KEY)); if(loc && loc.updated>state.updated && Array.isArray(loc.todo)){ state.todo=loc.todo; state.updated=loc.updated; if(loc.lastCat) state.lastCat=loc.lastCat; } }catch(e){}
+try{ var loc=JSON.parse(localStorage.getItem(KEY)); if(loc && loc.updated>state.updated && Array.isArray(loc.todo)){ state.todo=loc.todo; state.updated=loc.updated; if(loc.lastCat) state.lastCat=loc.lastCat; if(Array.isArray(loc.modes)) state.modes=loc.modes; } }catch(e){}
 if(!Array.isArray(state.todo)) state.todo=[];
 if(!state.lastCat) state.lastCat="divers";
+if(!Array.isArray(state.modes)) state.modes=[];
 var article=null; try{ article=JSON.parse(document.getElementById("article").textContent); }catch(e){}
 
 var editing=null, filtre="tout", q="", histOpen=false;
 function commit(){
   state.updated=Date.now();
-  try{ localStorage.setItem(KEY,JSON.stringify({updated:state.updated,todo:state.todo,lastCat:state.lastCat})); }catch(e){}
+  try{ localStorage.setItem(KEY,JSON.stringify({updated:state.updated,todo:state.todo,lastCat:state.lastCat,modes:state.modes})); }catch(e){}
   render();
 }
 function byId(id){ for(var i=0;i<state.todo.length;i++) if(state.todo[i].id===id) return state.todo[i]; return null; }
 function newId(){ return "a"+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
 function visible(x){ return filtre==="tout" || (x.c||"divers")===filtre; }
+function mode(id){ for(var i=0;i<state.modes.length;i++) if(state.modes[i].id===id) return state.modes[i]; return null; }
+// Une action liee a un mode eteint dort (un mode supprime ne cache plus rien)
+function endormie(x){ var m=x.mo && mode(x.mo); return !!m && !m.on; }
+function depuis(x){ var ref=x.a||x.cr; return ref ? diff(TODAY,ref) : null; }
+function aRevoir(x){ var n=depuis(x); return x.p===3 && !x.d && (n===null || n>=REVOIR_JOURS); }
 
 function when(x){
   if(!x.d) return "";
@@ -156,9 +236,13 @@ function when(x){
 }
 function infos(x){
   var c=cat(x.c), bits=['<span class="tag" style="--t:'+c[2]+'">'+esc(c[1])+'</span>'];
+  if(!x.f && x.p===1) bits.unshift('<span class="prio p1">Urgent</span>');
+  if(!x.f && x.p===2) bits.unshift('<span class="prio p2">Important</span>');
+  var m=x.mo && mode(x.mo); if(m) bits.push('<span class="wait">mode '+esc(m.nom)+'</span>');
   if(x.f) bits.push("fait le "+esc(longDate(x.f)));
   else if(x.w) bits.push(x.d && x.d<=TODAY ? '<span class="late">relancer '+esc(x.w)+'</span> · '+when(x) : '<span class="wait">en attente de '+esc(x.w)+'</span>'+(x.d?" · relance "+esc(longDate(x.d)):""));
   else if(x.d) bits.push(when(x));
+  else if(x.p===3){ var n=depuis(x); bits.push(aRevoir(x) ? '<span class="late">à revoir'+(n===null?"":" · rien depuis "+n+" jours")+'</span>' : (n===0?"touché aujourd'hui":"touché il y a "+n+" jour"+(n>1?"s":""))); }
   if(x.r) bits.push("↻ "+esc(recLabel(x.r).toLowerCase()));
   return '<small>'+bits.join(" · ")+'</small>'+(x.n?'<p class="tnote">'+esc(x.n)+'</p>':"");
 }
@@ -169,13 +253,20 @@ function row(x){
     + '<div class="egrid">'
     + '<div class="field"><label for="e-c">Catégorie</label><select id="e-c">'+opts(CATS,x.c||"divers")+'</select></div>'
     + '<div class="field"><label for="e-d">Date ou relance</label><input id="e-d" type="date" value="'+esc(x.d||"")+'"></div>'
-    + '<div class="field"><label for="e-r">Récurrence</label><select id="e-r">'+opts(RECS,x.r||"")+'</select></div>'
+    + '<div class="field"><label for="e-p">Priorité</label><select id="e-p">'+opts(PRIOS,x.p?String(x.p):"")+'</select></div>'
+    + '<div class="field"><label for="e-r">Récurrence</label><select id="e-r">'+opts(RECS,!x.r?"":RECS.some(function(o){ return o[0]===x.r; })?x.r:"perso")+'</select></div>'
+    + '</div>'
+    + recPerso(x.r||"")
+    + '<div class="egrid">'
     + '<div class="field"><label for="e-w">En attente de</label><input id="e-w" type="text" maxlength="80" placeholder="Ex. : le garage" value="'+esc(x.w||"")+'"></div>'
+    + '<div class="field"><label for="e-mo">Mode</label><select id="e-mo">'+opts([["","Aucun"]].concat(state.modes.map(function(m){ return [m.id,m.nom]; })).concat([["+","Nouveau mode…"]]),x.mo||"")+'</select></div>'
+    + '<div class="field" id="e-mon-f" hidden><label for="e-mon">Nom du nouveau mode</label><input id="e-mon" type="text" maxlength="40" placeholder="Ex. : vacances"></div>'
     + '</div>'
     + '<div class="field grow"><label for="e-n">Note</label><textarea id="e-n" rows="3" maxlength="1000" placeholder="Téléphone, référence, prochaine étape…">'+esc(x.n||"")+'</textarea></div>'
     + '<div class="acts"><button class="btn main" data-save="'+x.id+'">Enregistrer</button><button class="btn" data-cancel="1">Annuler</button><button class="btn danger" data-del="'+x.id+'">Supprimer</button></div></div>';
   return '<div class="trow'+(done?" is-done":"")+'" style="--t:'+cat(x.c)[2]+'"><button class="ck'+(done?" on":"")+'" data-todo="'+x.id+'" aria-label="'+(done?"Remettre à faire":"Fait")+' : '+esc(x.t)+'">'+(done?"✓":"")+'</button>'
     + '<div class="grow"><b>'+esc(x.t)+'</b>'+infos(x)+'</div>'
+    + (!done && x.p===3 ? '<button class="btn small" data-touch="'+x.id+'" aria-label="J\'y ai touché : '+esc(x.t)+'">J\'y ai touché</button>' : '')
     + '<button class="btn small" data-edit="'+x.id+'" aria-label="Modifier : '+esc(x.t)+'">Modifier</button></div>';
 }
 function group(title,list,cls){ return list.length ? '<section class="card'+(cls?" "+cls:"")+'"><div class="chead"><h2>'+title+'</h2><span class="count">'+list.length+'</span></div><div class="list">'+list.map(row).join("")+'</div></section>' : ""; }
@@ -187,23 +278,35 @@ function histList(done){
 var root=document.getElementById("root");
 function render(){
   var all=state.todo.filter(visible);
-  var open=all.filter(function(x){ return !x.f; }), done=all.filter(function(x){ return x.f; }).sort(function(a,b){ return a.f<b.f?1:a.f>b.f?-1:0; });
-  var byDate=function(a,b){ return (a.d||"9")<(b.d||"9")?-1:(a.d||"9")>(b.d||"9")?1:0; }, wk=addDays(TODAY,7);
+  var open=all.filter(function(x){ return !x.f && !endormie(x); }), done=all.filter(function(x){ return x.f; }).sort(function(a,b){ return a.f<b.f?1:a.f>b.f?-1:0; });
+  // Tri : « Important » en tete de sa section, puis par date
+  var byDate=function(a,b){ var pa=a.p===2?0:1, pb=b.p===2?0:1; if(pa!==pb) return pa-pb; return (a.d||"9")<(b.d||"9")?-1:(a.d||"9")>(b.d||"9")?1:0; }, wk=addDays(TODAY,7);
   var attente=open.filter(function(x){ return x.w && (!x.d || x.d>TODAY); }).sort(byDate);
   var actif=open.filter(function(x){ return attente.indexOf(x)<0; });
-  var late=actif.filter(function(x){ return x.d && x.d<TODAY; }).sort(byDate), now=actif.filter(function(x){ return x.d===TODAY; });
-  var week=actif.filter(function(x){ return x.d>TODAY && x.d<=wk; }).sort(byDate), later=actif.filter(function(x){ return x.d>wk; }).sort(byDate), free=actif.filter(function(x){ return !x.d; });
+  var urgent=actif.filter(function(x){ return x.p===1; }).sort(byDate);
+  var reste=actif.filter(function(x){ return x.p!==1; });
+  var revoir=reste.filter(aRevoir), garder=reste.filter(function(x){ return x.p===3 && !x.d && !aRevoir(x); });
+  reste=reste.filter(function(x){ return !(x.p===3 && !x.d); });
+  var late=reste.filter(function(x){ return x.d && x.d<TODAY; }).sort(byDate), now=reste.filter(function(x){ return x.d===TODAY; }).sort(byDate).concat(revoir);
+  var week=reste.filter(function(x){ return x.d>TODAY && x.d<=wk; }).sort(byDate), later=reste.filter(function(x){ return x.d>wk; }).sort(byDate), free=reste.filter(function(x){ return !x.d; }).sort(byDate);
   var j=Math.floor(parse(TODAY).getTime()/864e5);
   var h='<header class="hero"><a class="accueil" href="../">← Quotidien</a><p class="eyebrow">'+esc(longDate(TODAY))+'</p><h1>Les affaires</h1><p class="sub">'+esc(PENSEES[((j%PENSEES.length)+PENSEES.length)%PENSEES.length])+'</p></header>';
   h+='<nav class="apps" aria-label="Mes applications">'+APPS.map(function(a){ return '<a class="'+a[3]+'" href="'+a[2]+'" ><b>'+a[0]+' ↗</b><small>'+a[1]+'</small></a>'; }).join("")+'</nav>';
   h+='<section class="card add"><h2>Ajouter une action</h2><div class="field"><label for="todo-t">Quoi</label><input id="todo-t" type="text" maxlength="160" placeholder="Ex. : rendez-vous au garage"></div>'
     + '<div class="addrow"><div class="field"><label for="todo-c">Catégorie</label><select id="todo-c">'+opts(CATS,state.lastCat)+'</select></div>'
     + '<div class="field"><label for="todo-d">Date (facultative)</label><input id="todo-d" type="date"></div><button class="btn main" data-add="1">Ajouter</button></div>'
-    + '<p class="aide">Note, récurrence ou « en attente de » : touche Modifier sur l\'action.</p></section>';
-  var compte=function(id){ return state.todo.filter(function(x){ return !x.f && (id==="tout" || (x.c||"divers")===id); }).length; };
+    + '<p class="aide">Priorité, récurrence, mode, note ou « en attente de » : touche Modifier sur l\'action.</p></section>';
+  var compte=function(id){ return state.todo.filter(function(x){ return !x.f && !endormie(x) && (id==="tout" || (x.c||"divers")===id); }).length; };
   h+='<nav class="chips" aria-label="Filtrer par catégorie">'+[["tout","Tout","var(--accent)"]].concat(CATS).map(function(c){
     return '<button class="chip'+(filtre===c[0]?" on":"")+'" style="--t:'+c[2]+'" data-filtre="'+c[0]+'" aria-pressed="'+(filtre===c[0])+'">'+esc(c[1])+' <span>'+compte(c[0])+'</span></button>'; }).join("")+'</nav>';
-  h+=group("En retard",late,"alert")+group("Aujourd'hui",now)+group("Dans les 7 prochains jours",week)+group("Plus tard",later)+group("Sans date",free)+group("En attente",attente,"attente");
+  if(state.modes.length){
+    var utilise=function(id){ return state.todo.some(function(x){ return !x.f && x.mo===id; }); };
+    h+='<nav class="chips modes" aria-label="Modes"><span class="eyebrow">Modes</span>'+state.modes.map(function(m){
+      var nb=state.todo.filter(function(x){ return !x.f && x.mo===m.id; }).length;
+      return '<button class="chip mode'+(m.on?" on":"")+'" style="--t:#9ad7ff" data-mode="'+m.id+'" aria-pressed="'+m.on+'">'+(m.on?"● ":"○ ")+esc(m.nom)+' <span>'+nb+'</span></button>'
+        + (utilise(m.id)?"":'<button class="chip mode del" style="--t:#9ad7ff" data-delmode="'+m.id+'" aria-label="Supprimer le mode '+esc(m.nom)+'">×</button>'); }).join("")+'</nav>';
+  }
+  h+=group("Priorité",urgent,"alert urgent")+group("En retard",late,"alert")+group("Aujourd'hui",now)+group("Dans les 7 prochains jours",week)+group("Plus tard",later)+group("Sans date",free)+group("À garder en vue",garder,"garder")+group("En attente",attente,"attente");
   if(!open.length) h+='<section class="card"><p class="sub">'+(filtre==="tout"?"Rien à faire pour l'instant. Ajoute ce qui te trotte dans la tête, ça libère de la place.":"Rien d'ouvert dans cette catégorie.")+'</p></section>';
   if(done.length) h+='<details class="card fold" id="hist"'+(histOpen?" open":"")+'><summary>Historique <span class="count">'+done.length+'</span></summary>'
     + '<div class="field"><label for="hist-q">Rechercher</label><input id="hist-q" type="search" placeholder="Ex. : pneus" value="'+esc(q)+'"></div>'
@@ -213,7 +316,7 @@ function render(){
 }
 function add(){
   var t=document.getElementById("todo-t"), d=document.getElementById("todo-d"), c=document.getElementById("todo-c").value, txt=t.value.trim(); if(!txt){ t.focus(); return; }
-  var x={id:newId(),t:txt,c:c}; if(d.value) x.d=d.value; state.lastCat=c; state.todo.push(x); commit();
+  var x={id:newId(),t:txt,c:c,cr:TODAY}; if(d.value) x.d=d.value; state.lastCat=c; state.todo.push(x); commit();
   var n=document.getElementById("todo-t"); if(n) n.focus();
 }
 function basculer(x){
@@ -222,7 +325,7 @@ function basculer(x){
     if(x.nx){ var s=byId(x.nx); if(s && !s.f) state.todo=state.todo.filter(function(y){ return y.id!==x.nx; }); delete x.nx; }
   } else {
     x.f=TODAY;
-    if(x.r){ var s2={id:newId(),t:x.t,c:x.c,r:x.r,d:nextDate(x.d||TODAY,x.r)}; if(x.n) s2.n=x.n; x.nx=s2.id; state.todo.push(s2); }
+    if(x.r){ var s2={id:newId(),t:x.t,c:x.c,r:x.r,d:nextDate(x.d||TODAY,x.r),cr:TODAY}; if(x.n) s2.n=x.n; if(x.p) s2.p=x.p; if(x.mo) s2.mo=x.mo; x.nx=s2.id; state.todo.push(s2); }
   }
 }
 root.addEventListener("keydown",function(ev){ if(ev.key==="Enter" && ev.target.id==="todo-t"){ ev.preventDefault(); add(); } });
@@ -230,18 +333,36 @@ root.addEventListener("input",function(ev){
   if(ev.target.id==="hist-q"){ q=ev.target.value; var all=state.todo.filter(visible).filter(function(x){ return x.f; }).sort(function(a,b){ return a.f<b.f?1:a.f>b.f?-1:0; });
     document.getElementById("hist-list").innerHTML=histList(all); }
 });
+root.addEventListener("change",function(ev){
+  var id=ev.target.id;
+  if(id==="e-r") document.getElementById("e-rp").hidden=ev.target.value!=="perso";
+  else if(id==="e-rk") document.getElementById("e-rp").dataset.k=ev.target.value;
+  else if(id==="e-mo"){ var f=document.getElementById("e-mon-f"); f.hidden=ev.target.value!=="+"; if(!f.hidden) document.getElementById("e-mon").focus(); }
+});
 root.addEventListener("toggle",function(ev){ if(ev.target.id==="hist") histOpen=ev.target.open; },true);
 root.addEventListener("click",function(ev){
   var b=ev.target.closest("button"); if(!b) return; var ds=b.dataset, x;
   if(ds.add) add();
   else if(ds.filtre){ filtre=ds.filtre; render(); }
+  else if(ds.touch){ x=byId(ds.touch); if(x){ x.a=TODAY; commit(); } }
+  else if(ds.mode){ var m=mode(ds.mode); if(m){ m.on=!m.on; commit(); } }
+  else if(ds.delmode){ state.modes=state.modes.filter(function(m){ return m.id!==ds.delmode; }); commit(); }
   else if(ds.todo){ x=byId(ds.todo); if(x){ basculer(x); commit(); } }
   else if(ds.edit){ editing=ds.edit; render(); var e=document.getElementById("e-t"); if(e) e.focus(); }
   else if(ds.cancel){ editing=null; render(); }
   else if(ds.save){ x=byId(ds.save); if(x){
       var t=document.getElementById("e-t").value.trim(), d=document.getElementById("e-d").value, w=document.getElementById("e-w").value.trim(), n=document.getElementById("e-n").value.trim();
       if(t) x.t=t; x.c=document.getElementById("e-c").value; var r=document.getElementById("e-r").value;
-      if(d) x.d=d; else delete x.d; if(w) x.w=w; else delete x.w; if(n) x.n=n; else delete x.n; if(r) x.r=r; else delete x.r; }
+      if(r==="perso") r=lireRecPerso();
+      if(d) x.d=d; else delete x.d; if(w) x.w=w; else delete x.w; if(n) x.n=n; else delete x.n; if(r) x.r=r; else delete x.r;
+      // Recurrence calendrier sans date : premiere occurrence a partir d'aujourd'hui
+      if(r && !x.d && calendrier(r)) x.d=nextDate(addDays(TODAY,-1),r);
+      var p=parseInt(document.getElementById("e-p").value,10)||0;
+      if(p===3 && x.p!==3 && !x.a) x.a=TODAY;
+      if(p) x.p=p; else delete x.p;
+      var mo=document.getElementById("e-mo").value;
+      if(mo==="+"){ var nom=document.getElementById("e-mon").value.trim(); if(nom){ var nm={id:"m"+Date.now().toString(36),nom:nom,on:true}; state.modes.push(nm); x.mo=nm.id; } else delete x.mo; }
+      else if(mo) x.mo=mo; else delete x.mo; }
     editing=null; commit(); }
   else if(ds.del){ state.todo=state.todo.filter(function(y){ return y.id!==ds.del; }); editing=null; commit(); }
 });
