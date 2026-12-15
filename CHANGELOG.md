@@ -7,6 +7,7 @@
 - Modes : des actions liées à un mode (ex. Remplacement) restent cachées tant que le mode est éteint.
 - « Plus d'options » dans le formulaire d'ajout : les mêmes réglages que « Modifier », dès la création.
 - Nouveau look : thème clair pastel, vert sauge, fond d'écran de bureau (`les-affaires/fond.jpg`).
+- Bouton « ☾ Sombre / ☀ Clair » en haut : mode sombre sur le même fond, assombri ; le choix est gardé avec les données.
 
 ## 2026-12-13 : Les affaires devient un registre d'actions
 
