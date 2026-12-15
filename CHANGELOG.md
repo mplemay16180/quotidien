@@ -1,5 +1,12 @@
 # Changements
 
+## 2026-12-15 : objectifs d'Activité physique
+
+- Section « Objectifs » : une séance prévue par jour de la semaine (Plancher, Séance A, Séance B, Combo ou Repos), réglée dans « Régler ma semaine ».
+- Journal des séances : une séance guidée menée jusqu'au bout s'inscrit toute seule ; « Noter faite » pour une séance faite sans le minuteur.
+- Pas de rappel ni de retard : une séance prévue non faite reste pâlie dans la semaine et disparaît de la vue d'ensemble.
+- La vue d'ensemble de l'accueil affiche les séances prévues et faites.
+
 ## 2026-12-15 : vue d'ensemble sur l'accueil
 
 - L'accueil montre une vue Jour / Semaine / Mois de Les affaires et du Ménage : ce qui s'en vient, ce qui est en retard (sur aujourd'hui) et ce qui a été fait. Lecture seule : un clic ouvre l'app sur l'élément.
