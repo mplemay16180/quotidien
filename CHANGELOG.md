@@ -5,6 +5,7 @@
 - Priorité à 3 niveaux : Urgent (section « Priorité » en haut), Important (en tête de sa section), À garder en vue (section à part, bouton « J'y ai touché », remonte « à revoir » après 14 jours).
 - Récurrence personnalisée : aux N semaines, le X du mois, le Ne jour du mois (ex. 2e lundi, dernier vendredi), aux N mois.
 - Modes : des actions liées à un mode (ex. Remplacement) restent cachées tant que le mode est éteint.
+- « Plus d'options » dans le formulaire d'ajout : les mêmes réglages que « Modifier », dès la création.
 
 ## 2026-12-13 : Les affaires devient un registre d'actions
 

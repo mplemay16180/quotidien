@@ -4,7 +4,7 @@ Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui 
 
 ## Ce que la page fait
 
-- **Ajouter une action** : texte, catégorie (la dernière utilisée par défaut) et date facultative. Le reste se règle avec « Modifier ».
+- **Ajouter une action** : texte, catégorie (la dernière utilisée par défaut) et date facultative. « Plus d'options » (sous le bouton Ajouter) donne tout de suite la priorité, la récurrence, le mode, « en attente de » et la note ; tout se change ensuite avec « Modifier ».
 - **Catégories** : Auto, Argent, Santé, Proches, Carrière, Divers, chacune avec sa couleur. Les pastilles en haut filtrent toute la page et montrent combien d'actions sont ouvertes.
 - **Classement** : Priorité, En retard, Aujourd'hui, Dans les 7 prochains jours, Plus tard, Sans date, À garder en vue, En attente.
 - **Priorité** (dans « Modifier ») : *Urgent* place l'action dans « Priorité », tout en haut, peu importe sa date ; *Important* la met en tête de sa section ; *À garder en vue* (projets moins pressants, sans date) la range dans « À garder en vue », avec un bouton « J'y ai touché ». Après 14 jours sans y toucher, elle remonte dans « Aujourd'hui » avec « à revoir ». Plus besoin de mettre une fausse date pour faire monter une action.

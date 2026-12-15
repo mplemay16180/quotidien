@@ -103,6 +103,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(4,30,20
 .perso[data-k="md"] .f-md,.perso[data-k="mr"] .f-mr{display:grid}
 .chips.modes{align-items:center}
 .chips.modes .eyebrow{margin:0 4px 0 0}
+.plus summary{cursor:pointer;color:var(--muted);font-size:.88rem;font-weight:700;margin-top:8px}
+.plus[open] summary{margin-bottom:8px}
 .chip.mode.del{padding:6px 9px;margin-left:-4px}
 .egrid{flex-basis:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .field textarea{resize:vertical}
@@ -181,25 +183,53 @@ function nextDate(base,r){
   return base;
 }
 function calendrier(r){ var p=parseRec(r); return !!p && (p.k==="md" || p.k==="mr"); }
-// Champs de la recurrence personnalisee
-function recPerso(r){
+// Champs d'options communs au formulaire d'ajout (prefixe "a") et a Modifier (prefixe "e")
+function recPerso(P,r){
   var p=parseRec(r), estPreset=RECS.some(function(o){ return o[0]===r; });
   var k=p && !estPreset ? p.k : "s", n=p && !estPreset ? p.n : 2, x=p && p.k==="md" ? p.x : 1, rang=p && p.k==="mr" ? p.rang : 2, jour=p && p.k==="mr" ? p.jour : 1;
   var types=[["s","Aux N semaines"],["md","Le X du mois"],["mr","Le Ne jour du mois"],["j","Aux N jours"],["m","Aux N mois"]];
   var jours=JOURS.map(function(j,i){ return [String(i),j]; });
-  return '<div class="egrid perso" id="e-rp" data-k="'+k+'"'+(estPreset||!p?' hidden':'')+'>'
-    + '<div class="field"><label for="e-rk">Type</label><select id="e-rk">'+opts(types,k)+'</select></div>'
-    + '<div class="field"><label for="e-rn">Tous les N</label><input id="e-rn" type="number" min="1" max="52" value="'+n+'"></div>'
-    + '<div class="field f-md"><label for="e-rx">Jour du mois</label><input id="e-rx" type="number" min="1" max="31" value="'+x+'"></div>'
-    + '<div class="field f-mr"><label for="e-rr">Rang</label><select id="e-rr">'+opts(RANGS,String(rang))+'</select></div>'
-    + '<div class="field f-mr"><label for="e-rj">Jour</label><select id="e-rj">'+opts(jours,String(jour))+'</select></div>'
+  return '<div class="egrid perso" id="'+P+'-rp" data-k="'+k+'"'+(estPreset||!p?' hidden':'')+'>'
+    + '<div class="field"><label for="'+P+'-rk">Type</label><select id="'+P+'-rk">'+opts(types,k)+'</select></div>'
+    + '<div class="field"><label for="'+P+'-rn">Tous les N</label><input id="'+P+'-rn" type="number" min="1" max="52" value="'+n+'"></div>'
+    + '<div class="field f-md"><label for="'+P+'-rx">Jour du mois</label><input id="'+P+'-rx" type="number" min="1" max="31" value="'+x+'"></div>'
+    + '<div class="field f-mr"><label for="'+P+'-rr">Rang</label><select id="'+P+'-rr">'+opts(RANGS,String(rang))+'</select></div>'
+    + '<div class="field f-mr"><label for="'+P+'-rj">Jour</label><select id="'+P+'-rj">'+opts(jours,String(jour))+'</select></div>'
     + '</div>';
 }
-function lireRecPerso(){
-  var k=document.getElementById("e-rk").value, n=Math.max(1,Math.min(52,parseInt(document.getElementById("e-rn").value,10)||1));
-  if(k==="md"){ var x=Math.max(1,Math.min(31,parseInt(document.getElementById("e-rx").value,10)||1)); return "md"+x+(n>1?"/"+n:""); }
-  if(k==="mr") return "m"+document.getElementById("e-rr").value+"-"+document.getElementById("e-rj").value+(n>1?"/"+n:"");
+function champ(P,nom){ return document.getElementById(P+"-"+nom); }
+function lireRecPerso(P){
+  var k=champ(P,"rk").value, n=Math.max(1,Math.min(52,parseInt(champ(P,"rn").value,10)||1));
+  if(k==="md"){ var x=Math.max(1,Math.min(31,parseInt(champ(P,"rx").value,10)||1)); return "md"+x+(n>1?"/"+n:""); }
+  if(k==="mr") return "m"+champ(P,"rr").value+"-"+champ(P,"rj").value+(n>1?"/"+n:"");
   return n+k;
+}
+function champsOptions(P,x){
+  return '<div class="egrid">'
+    + '<div class="field"><label for="'+P+'-p">Priorité</label><select id="'+P+'-p">'+opts(PRIOS,x.p?String(x.p):"")+'</select></div>'
+    + '<div class="field"><label for="'+P+'-r">Récurrence</label><select id="'+P+'-r">'+opts(RECS,!x.r?"":RECS.some(function(o){ return o[0]===x.r; })?x.r:"perso")+'</select></div>'
+    + '</div>'
+    + recPerso(P,x.r||"")
+    + '<div class="egrid">'
+    + '<div class="field"><label for="'+P+'-w">En attente de</label><input id="'+P+'-w" type="text" maxlength="80" placeholder="Ex. : le garage" value="'+esc(x.w||"")+'"></div>'
+    + '<div class="field"><label for="'+P+'-mo">Mode</label><select id="'+P+'-mo">'+opts([["","Aucun"]].concat(state.modes.map(function(m){ return [m.id,m.nom]; })).concat([["+","Nouveau mode…"]]),x.mo||"")+'</select></div>'
+    + '<div class="field" id="'+P+'-mon-f" hidden><label for="'+P+'-mon">Nom du nouveau mode</label><input id="'+P+'-mon" type="text" maxlength="40" placeholder="Ex. : vacances"></div>'
+    + '</div>'
+    + '<div class="field grow"><label for="'+P+'-n">Note</label><textarea id="'+P+'-n" rows="3" maxlength="1000" placeholder="Téléphone, référence, prochaine étape…">'+esc(x.n||"")+'</textarea></div>';
+}
+// Applique les options lues a l'action x (la date x.d doit deja etre a jour)
+function appliquerOptions(P,x){
+  var w=champ(P,"w").value.trim(), n=champ(P,"n").value.trim(), r=champ(P,"r").value;
+  if(r==="perso") r=lireRecPerso(P);
+  if(w) x.w=w; else delete x.w; if(n) x.n=n; else delete x.n; if(r) x.r=r; else delete x.r;
+  // Recurrence calendrier sans date : premiere occurrence a partir d'aujourd'hui
+  if(r && !x.d && calendrier(r)) x.d=nextDate(addDays(TODAY,-1),r);
+  var p=parseInt(champ(P,"p").value,10)||0;
+  if(p===3 && x.p!==3 && !x.a) x.a=TODAY;
+  if(p) x.p=p; else delete x.p;
+  var mo=champ(P,"mo").value;
+  if(mo==="+"){ var nom=champ(P,"mon").value.trim(); if(nom){ var nm={id:"m"+Date.now().toString(36),nom:nom,on:true}; state.modes.push(nm); x.mo=nm.id; } else delete x.mo; }
+  else if(mo) x.mo=mo; else delete x.mo;
 }
 function opts(list,sel){ return list.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===sel?" selected":"")+'>'+esc(o[1])+'</option>'; }).join(""); }
 
@@ -211,7 +241,7 @@ if(!state.lastCat) state.lastCat="divers";
 if(!Array.isArray(state.modes)) state.modes=[];
 var article=null; try{ article=JSON.parse(document.getElementById("article").textContent); }catch(e){}
 
-var editing=null, filtre="tout", q="", histOpen=false;
+var editing=null, filtre="tout", q="", histOpen=false, plusOpen=false;
 function commit(){
   state.updated=Date.now();
   try{ localStorage.setItem(KEY,JSON.stringify({updated:state.updated,todo:state.todo,lastCat:state.lastCat,modes:state.modes})); }catch(e){}
@@ -253,16 +283,8 @@ function row(x){
     + '<div class="egrid">'
     + '<div class="field"><label for="e-c">Catégorie</label><select id="e-c">'+opts(CATS,x.c||"divers")+'</select></div>'
     + '<div class="field"><label for="e-d">Date ou relance</label><input id="e-d" type="date" value="'+esc(x.d||"")+'"></div>'
-    + '<div class="field"><label for="e-p">Priorité</label><select id="e-p">'+opts(PRIOS,x.p?String(x.p):"")+'</select></div>'
-    + '<div class="field"><label for="e-r">Récurrence</label><select id="e-r">'+opts(RECS,!x.r?"":RECS.some(function(o){ return o[0]===x.r; })?x.r:"perso")+'</select></div>'
     + '</div>'
-    + recPerso(x.r||"")
-    + '<div class="egrid">'
-    + '<div class="field"><label for="e-w">En attente de</label><input id="e-w" type="text" maxlength="80" placeholder="Ex. : le garage" value="'+esc(x.w||"")+'"></div>'
-    + '<div class="field"><label for="e-mo">Mode</label><select id="e-mo">'+opts([["","Aucun"]].concat(state.modes.map(function(m){ return [m.id,m.nom]; })).concat([["+","Nouveau mode…"]]),x.mo||"")+'</select></div>'
-    + '<div class="field" id="e-mon-f" hidden><label for="e-mon">Nom du nouveau mode</label><input id="e-mon" type="text" maxlength="40" placeholder="Ex. : vacances"></div>'
-    + '</div>'
-    + '<div class="field grow"><label for="e-n">Note</label><textarea id="e-n" rows="3" maxlength="1000" placeholder="Téléphone, référence, prochaine étape…">'+esc(x.n||"")+'</textarea></div>'
+    + champsOptions("e",x)
     + '<div class="acts"><button class="btn main" data-save="'+x.id+'">Enregistrer</button><button class="btn" data-cancel="1">Annuler</button><button class="btn danger" data-del="'+x.id+'">Supprimer</button></div></div>';
   return '<div class="trow'+(done?" is-done":"")+'" style="--t:'+cat(x.c)[2]+'"><button class="ck'+(done?" on":"")+'" data-todo="'+x.id+'" aria-label="'+(done?"Remettre à faire":"Fait")+' : '+esc(x.t)+'">'+(done?"✓":"")+'</button>'
     + '<div class="grow"><b>'+esc(x.t)+'</b>'+infos(x)+'</div>'
@@ -295,7 +317,7 @@ function render(){
   h+='<section class="card add"><h2>Ajouter une action</h2><div class="field"><label for="todo-t">Quoi</label><input id="todo-t" type="text" maxlength="160" placeholder="Ex. : rendez-vous au garage"></div>'
     + '<div class="addrow"><div class="field"><label for="todo-c">Catégorie</label><select id="todo-c">'+opts(CATS,state.lastCat)+'</select></div>'
     + '<div class="field"><label for="todo-d">Date (facultative)</label><input id="todo-d" type="date"></div><button class="btn main" data-add="1">Ajouter</button></div>'
-    + '<p class="aide">Priorité, récurrence, mode, note ou « en attente de » : touche Modifier sur l\'action.</p></section>';
+    + '<details class="plus"'+(plusOpen?" open":"")+' id="a-plus"><summary>Plus d\'options : priorité, récurrence, mode, note…</summary>'+champsOptions("a",{})+'<div class="acts"><button class="btn main" data-add="1">Ajouter</button></div></details></section>';
   var compte=function(id){ return state.todo.filter(function(x){ return !x.f && !endormie(x) && (id==="tout" || (x.c||"divers")===id); }).length; };
   h+='<nav class="chips" aria-label="Filtrer par catégorie">'+[["tout","Tout","var(--accent)"]].concat(CATS).map(function(c){
     return '<button class="chip'+(filtre===c[0]?" on":"")+'" style="--t:'+c[2]+'" data-filtre="'+c[0]+'" aria-pressed="'+(filtre===c[0])+'">'+esc(c[1])+' <span>'+compte(c[0])+'</span></button>'; }).join("")+'</nav>';
@@ -316,7 +338,9 @@ function render(){
 }
 function add(){
   var t=document.getElementById("todo-t"), d=document.getElementById("todo-d"), c=document.getElementById("todo-c").value, txt=t.value.trim(); if(!txt){ t.focus(); return; }
-  var x={id:newId(),t:txt,c:c,cr:TODAY}; if(d.value) x.d=d.value; state.lastCat=c; state.todo.push(x); commit();
+  var x={id:newId(),t:txt,c:c,cr:TODAY}; if(d.value) x.d=d.value;
+  if(champ("a","p")) appliquerOptions("a",x);
+  plusOpen=false; state.lastCat=c; state.todo.push(x); commit();
   var n=document.getElementById("todo-t"); if(n) n.focus();
 }
 function basculer(x){
@@ -334,12 +358,12 @@ root.addEventListener("input",function(ev){
     document.getElementById("hist-list").innerHTML=histList(all); }
 });
 root.addEventListener("change",function(ev){
-  var id=ev.target.id;
-  if(id==="e-r") document.getElementById("e-rp").hidden=ev.target.value!=="perso";
-  else if(id==="e-rk") document.getElementById("e-rp").dataset.k=ev.target.value;
-  else if(id==="e-mo"){ var f=document.getElementById("e-mon-f"); f.hidden=ev.target.value!=="+"; if(!f.hidden) document.getElementById("e-mon").focus(); }
+  var m=/^([ae])-(r|rk|mo)$/.exec(ev.target.id); if(!m) return; var P=m[1];
+  if(m[2]==="r") champ(P,"rp").hidden=ev.target.value!=="perso";
+  else if(m[2]==="rk") champ(P,"rp").dataset.k=ev.target.value;
+  else { var f=champ(P,"mon-f"); f.hidden=ev.target.value!=="+"; if(!f.hidden) champ(P,"mon").focus(); }
 });
-root.addEventListener("toggle",function(ev){ if(ev.target.id==="hist") histOpen=ev.target.open; },true);
+root.addEventListener("toggle",function(ev){ if(ev.target.id==="hist") histOpen=ev.target.open; else if(ev.target.id==="a-plus") plusOpen=ev.target.open; },true);
 root.addEventListener("click",function(ev){
   var b=ev.target.closest("button"); if(!b) return; var ds=b.dataset, x;
   if(ds.add) add();
@@ -351,18 +375,10 @@ root.addEventListener("click",function(ev){
   else if(ds.edit){ editing=ds.edit; render(); var e=document.getElementById("e-t"); if(e) e.focus(); }
   else if(ds.cancel){ editing=null; render(); }
   else if(ds.save){ x=byId(ds.save); if(x){
-      var t=document.getElementById("e-t").value.trim(), d=document.getElementById("e-d").value, w=document.getElementById("e-w").value.trim(), n=document.getElementById("e-n").value.trim();
-      if(t) x.t=t; x.c=document.getElementById("e-c").value; var r=document.getElementById("e-r").value;
-      if(r==="perso") r=lireRecPerso();
-      if(d) x.d=d; else delete x.d; if(w) x.w=w; else delete x.w; if(n) x.n=n; else delete x.n; if(r) x.r=r; else delete x.r;
-      // Recurrence calendrier sans date : premiere occurrence a partir d'aujourd'hui
-      if(r && !x.d && calendrier(r)) x.d=nextDate(addDays(TODAY,-1),r);
-      var p=parseInt(document.getElementById("e-p").value,10)||0;
-      if(p===3 && x.p!==3 && !x.a) x.a=TODAY;
-      if(p) x.p=p; else delete x.p;
-      var mo=document.getElementById("e-mo").value;
-      if(mo==="+"){ var nom=document.getElementById("e-mon").value.trim(); if(nom){ var nm={id:"m"+Date.now().toString(36),nom:nom,on:true}; state.modes.push(nm); x.mo=nm.id; } else delete x.mo; }
-      else if(mo) x.mo=mo; else delete x.mo; }
+      var t=document.getElementById("e-t").value.trim(), d=document.getElementById("e-d").value;
+      if(t) x.t=t; x.c=document.getElementById("e-c").value;
+      if(d) x.d=d; else delete x.d;
+      appliquerOptions("e",x); }
     editing=null; commit(); }
   else if(ds.del){ state.todo=state.todo.filter(function(y){ return y.id!==ds.del; }); editing=null; commit(); }
 });
