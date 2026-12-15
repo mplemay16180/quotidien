@@ -11,6 +11,8 @@ Quatre petites applications web pour faire rouler la maison. Chacune tient dans 
 | Activité physique | [activite-physique/](https://mplemay16180.github.io/quotidien/activite-physique/) | Séances guidées à la voix (yoga, rameur, renforcement) | Indigo et mauve |
 | Ménage | [menage/](https://mplemay16180.github.io/quotidien/menage/) | Tâches par fréquence, ce qui est dû aujourd'hui | Marine et bleu |
 
+La page d'accueil affiche aussi une **vue d'ensemble** (jour, semaine, mois) de Les affaires et du Ménage, en lecture seule : un clic ouvre l'app sur l'élément.
+
 ## Tes données
 
 - Tout ce que tu inscris (choses à faire, inventaire, tâches cochées, préférences) reste dans **le navigateur de l'appareil** (`localStorage`). Rien n'est envoyé sur GitHub ni ailleurs.

@@ -18,16 +18,135 @@
   a:hover, a:focus-visible { background: #262c36; }
   strong { font-size: 18px; }
   span { opacity: .7; font-size: 14px; }
+  /* Vue d'ensemble : lit les resumes publies par chaque app (cles quotidien-apercu-*) */
+  main { width: min(560px, 100% - 32px); }
+  .vue { background: #1e232b; border-radius: 14px; padding: 14px; margin-bottom: 20px; }
+  .vue h2 { font-size: 18px; margin: 0; }
+  .vue span { opacity: 1; font-size: inherit; }
+  .onglets, .nav { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .onglets { margin-bottom: 10px; }
+  .vue button { font: inherit; color: inherit; background: #262c36; border: 1px solid #343b47; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .vue button[aria-pressed="true"] { background: #e8e6e3; color: #14171c; border-color: #e8e6e3; font-weight: 700; }
+  .nav { justify-content: space-between; margin-bottom: 10px; }
+  .nav .titre { font-weight: 700; flex: 1; text-align: center; }
+  .vue a.item { display: flex; flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 8px; margin: 0; border-radius: 8px; background: transparent; border-left: 4px solid var(--c); }
+  .vue a.item:hover, .vue a.item:focus-visible { background: #262c36; }
+  .vue a.item.fait { opacity: .55; }
+  .vue a.item.fait b { text-decoration: line-through; }
+  .vue a.item b { font-weight: 600; }
+  .vue .ico { width: 1.1em; flex: none; text-align: center; }
+  .vue small { opacity: .7; font-size: 13px; }
+  .vue .retard { color: #f39188; opacity: 1; font-weight: 700; }
+  .vue .groupe { margin: 10px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; opacity: .7; }
+  .vue .jour { padding: 6px 0; border-top: 1px solid #2b313b; }
+  .vue .jour.auj .groupe { color: #8dbb72; opacity: 1; }
+  .vue .vide { opacity: .6; font-size: 14px; margin: 6px 0; }
+  .grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .grille .js { font-size: 12px; text-align: center; opacity: .6; }
+  .vue .grille button { border-radius: 8px; padding: 4px 2px; min-height: 52px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .vue .grille button.hors { opacity: .35; }
+  .vue .grille button.auj { border-color: #8dbb72; border-width: 2px; }
+  .pts { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; }
+  .pt { font-size: 11px; font-weight: 700; color: #14171c; background: var(--c); border-radius: 999px; padding: 0 5px; }
+  .pt.ok { background: transparent; color: var(--c); border: 1px solid var(--c); }
+  .avis { font-size: 13px; opacity: .7; margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>Quotidien</h1>
   <p>Quatre petites applications pour faire rouler la maison. Tes données restent dans ton navigateur.</p>
+  <section class="vue" id="vue" aria-label="Vue d'ensemble"></section>
   <a href="les-affaires/" style="--c:#8dbb72"><strong>Les affaires</strong><span>Registre d'actions : à faire, suivis, récurrences</span></a>
   <a href="recettes/" style="--c:#9c2238"><strong>Recettes</strong><span>Cuisine en lot, épicerie et inventaire</span></a>
   <a href="activite-physique/" style="--c:#5b4bb5"><strong>Activité physique</strong><span>Séances guidées à la maison</span></a>
   <a href="menage/" style="--c:#3d8fe0"><strong>Ménage</strong><span>Ce qui est dû, par fréquence</span></a>
 </main>
+<script>
+(function(){
+"use strict";
+// Vue d'ensemble : lecture seule. Chaque app publie son resume (cle quotidien-apercu-<app>) a chaque ouverture.
+var APPS=[["les-affaires","Les affaires","les-affaires/","#8dbb72"],["menage","Ménage","menage/","#3d8fe0"]];
+var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+function pad(n){ return (n<10?"0":"")+n; }
+function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function parse(s){ var p=s.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function addDays(s,n){ var d=parse(s); d.setDate(d.getDate()+n); return ymd(d); }
+function diff(a,b){ return Math.round((parse(a)-parse(b))/864e5); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var TODAY=ymd(new Date());
+var sources=[], manquantes=[];
+APPS.forEach(function(a){
+  var r=null; try{ r=JSON.parse(localStorage.getItem("quotidien-apercu-"+a[0])); }catch(e){}
+  if(r && Array.isArray(r.items)) sources.push({nom:a[1],lien:a[2],couleur:a[3],items:r.items}); else manquantes.push(a[1]);
+});
+var mode=/^#(semaine|mois)$/.test(location.hash) ? location.hash.slice(1) : "jour", ref=TODAY;
+var vue=document.getElementById("vue");
+
+// Elements d'une date ; aujourd'hui recoit aussi ce qui est en retard
+function elements(date){
+  var l=[];
+  sources.forEach(function(s){ s.items.forEach(function(x){
+    // Ce qui est en retard quitte sa date d'origine et s'affiche aujourd'hui
+    var retard=!x.fait && x.d<TODAY;
+    var ok = retard ? (date===TODAY && x.tag!=="prévu") : x.d===date;
+    if(ok) l.push({s:s,x:x});
+  }); });
+  return l.sort(function(a,b){ return (a.x.fait?1:0)-(b.x.fait?1:0); });
+}
+function lien(e){
+  var x=e.x, retard=!x.fait && x.d<TODAY, info=[];
+  if(retard) info.push('<span class="retard">en retard de '+diff(TODAY,x.d)+' j</span>');
+  if(x.tag) info.push(esc(x.tag));
+  return '<a class="item'+(x.fait?" fait":"")+'" style="--c:'+e.s.couleur+'" href="'+e.s.lien+'?voir='+encodeURIComponent(x.id)+'"><span class="ico">'+(x.fait?"✓":"○")+'</span><span><b>'+esc(x.t)+'</b>'+(info.length?' <small>· '+info.join(" · ")+'</small>':"")+'</span></a>';
+}
+function lundi(date){ var d=parse(date), n=(d.getDay()+6)%7; return addDays(date,-n); }
+function titreJour(date){ var d=parse(date); return (date===TODAY?"Aujourd'hui · ":"")+JOURS[d.getDay()]+" "+d.getDate()+(d.getDate()===1?"er":"")+" "+MOIS[d.getMonth()]; }
+function vueJour(){
+  var l=elements(ref); if(!l.length) return '<p class="vide">Rien de prévu.</p>';
+  return sources.map(function(s){ var g=l.filter(function(e){ return e.s===s; }); return g.length ? '<p class="groupe">'+esc(s.nom)+'</p>'+g.map(lien).join("") : ""; }).join("");
+}
+function vueSemaine(){
+  var d0=lundi(ref), h="";
+  for(var i=0;i<7;i++){ var d=addDays(d0,i), l=elements(d);
+    h+='<div class="jour'+(d===TODAY?" auj":"")+'"><p class="groupe">'+esc(titreJour(d))+'</p>'+(l.length?l.map(lien).join(""):'<p class="vide">—</p>')+'</div>'; }
+  return h;
+}
+function vueMois(){
+  var p=parse(ref), premier=ymd(new Date(p.getFullYear(),p.getMonth(),1)), d=lundi(premier), mois=p.getMonth();
+  var h='<div class="grille">'+["lun","mar","mer","jeu","ven","sam","dim"].map(function(j){ return '<span class="js">'+j+'</span>'; }).join("");
+  for(var i=0;i<42;i++){
+    var l=elements(d), pts=sources.map(function(s){ var g=l.filter(function(e){ return e.s===s; }), n=g.filter(function(e){ return !e.x.fait; }).length, f=g.length-n;
+      return (n?'<span class="pt" style="--c:'+s.couleur+'" title="'+esc(s.nom)+' : à faire">'+n+'</span>':"")+(f?'<span class="pt ok" style="--c:'+s.couleur+'" title="'+esc(s.nom)+' : fait">✓'+f+'</span>':""); }).join("");
+    h+='<button data-jour="'+d+'" class="'+(parse(d).getMonth()!==mois?"hors ":"")+(d===TODAY?"auj":"")+'" aria-label="'+esc(titreJour(d))+'"><span>'+parse(d).getDate()+'</span><span class="pts">'+pts+'</span></button>';
+    d=addDays(d,1); if(i>=27 && parse(d).getMonth()!==mois && (i+1)%7===0) break;
+  }
+  return h+'</div>';
+}
+function titre(){
+  if(mode==="jour") return titreJour(ref);
+  if(mode==="semaine"){ var a=parse(lundi(ref)), b=parse(addDays(lundi(ref),6)); return "Semaine du "+a.getDate()+" "+MOIS[a.getMonth()]+" au "+b.getDate()+" "+MOIS[b.getMonth()]; }
+  var p=parse(ref); return MOIS[p.getMonth()].replace(/^./,function(c){ return c.toUpperCase(); })+" "+p.getFullYear();
+}
+function render(){
+  var h='<div class="onglets" role="group" aria-label="Période">'+[["jour","Jour"],["semaine","Semaine"],["mois","Mois"]].map(function(m){ return '<button data-mode="'+m[0]+'" aria-pressed="'+(mode===m[0])+'">'+m[1]+'</button>'; }).join("")
+    + (ref!==TODAY?'<button data-auj="1">Aujourd\'hui</button>':"")+'</div>';
+  h+='<div class="nav"><button data-pas="-1" aria-label="Période précédente">‹</button><span class="titre">'+esc(titre())+'</span><button data-pas="1" aria-label="Période suivante">›</button></div>';
+  if(!sources.length) h+='<p class="vide">Ouvre Les affaires ou le Ménage une fois pour voir ton calendrier ici.</p>';
+  else h+= mode==="jour" ? vueJour() : mode==="semaine" ? vueSemaine() : vueMois();
+  if(sources.length && manquantes.length) h+='<p class="avis">Ouvre '+manquantes.join(" et ")+' une fois pour l\'ajouter à la vue.</p>';
+  vue.innerHTML=h;
+}
+vue.addEventListener("click",function(ev){
+  var b=ev.target.closest("button"); if(!b) return; var ds=b.dataset;
+  if(ds.mode){ mode=ds.mode; try{ history.replaceState(null,"",mode==="jour"?location.pathname:"#"+mode); }catch(e){} }
+  else if(ds.auj) ref=TODAY;
+  else if(ds.jour){ ref=ds.jour; mode="jour"; }
+  else if(ds.pas){ var n=+ds.pas; if(mode==="jour") ref=addDays(ref,n); else if(mode==="semaine") ref=addDays(ref,7*n); else { var p=parse(ref); ref=ymd(new Date(p.getFullYear(),p.getMonth()+n,1)); } }
+  render();
+});
+render();
+})();
+</script>
 </body>
 </html>
