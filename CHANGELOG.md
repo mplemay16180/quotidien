@@ -1,5 +1,10 @@
 # Changements
 
+## 2026-12-15 : vue d'ensemble sur l'accueil
+
+- L'accueil montre une vue Jour / Semaine / Mois de Les affaires et du Ménage : ce qui s'en vient, ce qui est en retard (sur aujourd'hui) et ce qui a été fait. Lecture seule : un clic ouvre l'app sur l'élément.
+- Ménage : journal des tâches faites (avant, seule la dernière fois était gardée).
+
 ## 2026-12-15 : Les affaires (à faire), look énergie
 
 - Titre « Les affaires (à faire) ».

@@ -64,6 +64,7 @@ section{display:flex;flex-direction:column;gap:10px}
 .field label{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .field input,.field select,.field textarea{width:100%;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.trow.vise{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:10px;transition:background 1s}
 .trow.edit{flex-wrap:wrap;align-items:end}
 .trow.edit .grow{flex-basis:100%}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -365,6 +366,21 @@ function render(){
     + '<div class="list" id="hist-list">'+histList(done)+'</div></details>';
   if(article && article.u && /^https:\/\//.test(article.u)) h+='<section class="card art"><p class="eyebrow">Article de la semaine</p><a href="'+esc(article.u)+'" ><b>'+esc(article.t||"Lire l'article")+' ↗</b></a></section>';
   root.innerHTML=h;
+  publierApercu();
+}
+// Resume pour la vue d'ensemble de l'accueil (cle derivee, non exportee) : 92 jours avant et apres
+function publierApercu(){
+  var debut=addDays(TODAY,-92), fin=addDays(TODAY,92), items=[];
+  state.todo.forEach(function(x){
+    if(x.f){ if(x.f>=debut) items.push({d:x.f,t:x.t,id:x.id,fait:true}); return; }
+    if(endormie(x)) return;
+    var tag=x.p===1?"urgent":x.p===2?"important":x.w?"attente":"";
+    if(!x.d){ if(x.p===1 || aRevoir(x)) items.push({d:TODAY,t:x.t,id:x.id,fait:false,tag:x.p===1?"urgent":"à revoir"}); return; }
+    items.push({d:x.d,t:x.t,id:x.id,fait:false,tag:tag});
+    // Occurrences suivantes prevues d'une recurrence
+    if(x.r){ var d=x.d; for(var i=0;i<60;i++){ d=nextDate(d,x.r); if(d>fin) break; if(d>TODAY) items.push({d:d,t:x.t,id:x.id,fait:false,tag:"prévu"}); } }
+  });
+  try{ localStorage.setItem("quotidien-apercu-les-affaires",JSON.stringify({app:"les-affaires",nom:"Les affaires",lien:"les-affaires/",couleur:"#8dbb72",genere:new Date().toISOString(),items:items})); }catch(e){}
 }
 function add(){
   var t=document.getElementById("todo-t"), d=document.getElementById("todo-d"), c=document.getElementById("todo-c").value, txt=t.value.trim(); if(!txt){ t.focus(); return; }
@@ -413,7 +429,11 @@ root.addEventListener("click",function(ev){
     editing=null; commit(); }
   else if(ds.del){ state.todo=state.todo.filter(function(y){ return y.id!==ds.del; }); editing=null; commit(); }
 });
+// Lien depuis la vue d'ensemble : ?voir=<id> montre l'action et la met en evidence
+var voir=(location.search.match(/[?&]voir=([^&]+)/)||[])[1];
+if(voir){ var vx=byId(decodeURIComponent(voir)); if(vx){ filtre="tout"; if(vx.f) histOpen=true; } }
 render();
+if(voir){ var vb=root.querySelector('[data-todo="'+decodeURIComponent(voir).replace(/"/g,"")+'"]'); if(vb){ var vr=vb.closest(".trow"); vr.classList.add("vise"); vr.scrollIntoView({block:"center"}); setTimeout(function(){ vr.classList.remove("vise"); },4000); } }
 })();
 </script>
 <script src="../commun/sauvegarde.js" data-app="les-affaires" data-cles="ma-liste-v1"></script>

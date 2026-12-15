@@ -15,5 +15,6 @@ Toutes les tâches de ménage d'un appartement, chacune avec sa fréquence. La p
 
 - Blocs : `<style id="css">`, `<script id="data">`, `<script id="app">`.
 - Tâches de base : tableau `BASE` du bloc `app`, `[id, texte, zone, fréquence en jours, minutes, décalage de départ en jours]`. Listes Spotify : `MUSIQUE`.
-- Données (clé `mon-menage-v1`) : `start` (date de départ, posée à la première visite), `last` (dernière fois faite, par id), `plus` (reportée jusqu'à), `freq` (fréquences changées), `perso` (tâches ajoutées), `non` (tâches retirées), `updated`.
+- Données (clé `mon-menage-v1`) : `start` (date de départ, posée à la première visite), `last` (dernière fois faite, par id), `plus` (reportée jusqu'à), `freq` (fréquences changées), `perso` (tâches ajoutées), `non` (tâches retirées), `hist` (journal `[[date, id], …]` des tâches faites, 400 jours ; « Annuler » retire l'entrée du jour), `updated`.
+- Vue d'ensemble : `publierApercu()` écrit `quotidien-apercu-menage` (tâches de fréquence > 1 jour, journal, occurrences prévues sur 92 jours). `?voir=<id>` ouvre « Tout le ménage » sur la tâche.
 - Le fond est dans la variable `--fond`, dernière règle du bloc `css` (environ 110 Ko).

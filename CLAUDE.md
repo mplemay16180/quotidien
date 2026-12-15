@@ -11,12 +11,18 @@ Dépôt **public** publié sur GitHub Pages (https://mplemay16180.github.io/quot
 - Chaque app charge `../commun/sauvegarde.js` à la fin du `<body>`, avec `data-app` et `data-cles` (les clés `localStorage` de l'app). **Si une app ajoute une clé `localStorage`, l'ajouter à `data-cles`**, sinon elle ne sera pas exportée.
 - Bloc `<script id="data">` des Affaires et du Ménage : données de départ vides. La copie du navigateur l'emporte si son `updated` est plus grand.
 
+## Vue d'ensemble (accueil)
+
+- L'accueil (`index.html`) affiche une vue jour / semaine / mois **en lecture seule**. Il lit les résumés que chaque app publie à chaque affichage dans `quotidien-apercu-<app>` : `{app, nom, lien, couleur, genere, items:[{d, t, id, fait, tag?}]}`. Toute la logique (échéances, fréquences) reste dans l'app.
+- Ces clés sont dérivées : ne pas les ajouter à `data-cles`.
+- Un élément de la vue est un lien `app/?voir=<id>` : l'app montre l'élément et le met en évidence (`.trow.vise`). Toute app ajoutée à la vue doit publier son résumé et gérer `?voir=`.
+
 ## Clés localStorage
 
 | App | Clés |
 | --- | --- |
-| Les affaires | `ma-liste-v1` |
-| Ménage | `mon-menage-v1` |
+| Les affaires | `ma-liste-v1` (+ résumé `quotidien-apercu-les-affaires`) |
+| Ménage | `mon-menage-v1` (+ résumé `quotidien-apercu-menage`) |
 | Activité physique | `minuteur-prefs` |
 | Recettes | `recettes-donnees-v1`, `recettes-etat`, `recettes-speciaux` (lit aussi `minuteur-prefs` pour la voix) |
 
