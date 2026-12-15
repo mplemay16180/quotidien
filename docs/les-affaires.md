@@ -1,6 +1,6 @@
 # Les affaires
 
-Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui reviennent. Thème clair pastel, vert sauge, sur une photo de bureau (`fond.jpg`). Bouton « ☾ Sombre / ☀ Clair » en haut à droite : le mode sombre garde le même fond, assombri.
+Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui reviennent. Titre « Les affaires (à faire) » (jeu de mots). Look « énergie » : une couleur vive par section, bouton d'action mandarine-corail, sur une photo de bureau (`fond.jpg`). Bouton « ☾ Sombre / ☀ Clair » en haut à droite : le mode sombre garde le même fond, assombri.
 
 ## Ce que la page fait
 
@@ -22,4 +22,4 @@ Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui 
 - Codes de récurrence : `Nj`, `Ns`, `Nm` (jours, semaines, mois), `mdX[/N]` (le X du mois, aux N mois), `mR-J[/N]` (le R-ième jour J du mois, R 5 = dernier, J 0 dimanche à 6 samedi). Fonctions `parseRec`, `nextDate`, `recLabel`. Une action sans `c` compte comme Divers.
 - Catégories : tableau `CATS` (`[id, nom, couleur]`) ; récurrences : `RECS`. Pour ajouter ou renommer une catégorie, modifier `CATS` sans changer les id existants.
 - Changer l'article : remplacer la ligne `<script id="article" type="application/json">{"t":"titre","u":"https://...","d":"AAAA-MM-JJ"}</script>`.
-- Couleurs : jetons dans `:root`, surchargés par `:root[data-theme="sombre"]` ; chaque catégorie de `CATS` a une couleur claire et une sombre. Jetons (`--accent` sauge `#8dbb72` pour les boutons, `--accent-fonce` `#4c7a3c` pour le texte). Fond d'écran : `les-affaires/fond.jpg` (variable `--fond`) ; pour le changer, remplacer ce fichier.
+- Couleurs : jetons dans `:root`, surchargés par `:root[data-theme="sombre"]` ; chaque catégorie de `CATS` a une couleur claire et une sombre. Jetons (`--accent` mandarine `#ff7a3d`, `--accent-fonce` pour le texte, `--ok` vert vif pour les cases cochées). Chaque section reçoit une classe `s-<nom>` dans `group()` qui fixe `--sc` (barre, titre, pastille, cases) ; en clair, le titre est foncé avec `color-mix` pour le contraste. Fond d'écran : `les-affaires/fond.jpg` (variable `--fond`) ; pour le changer, remplacer ce fichier.
