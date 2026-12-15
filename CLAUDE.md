@@ -17,6 +17,12 @@ Dépôt **public** publié sur GitHub Pages (https://mplemay16180.github.io/quot
 - Ces clés sont dérivées : ne pas les ajouter à `data-cles`.
 - Un élément de la vue est un lien `app/?voir=<id>` : l'app montre l'élément et le met en évidence (`.trow.vise`). Toute app ajoutée à la vue doit publier son résumé et gérer `?voir=`.
 
+## Sauvegarde (`commun/sauvegarde.js`)
+
+- Ordinateur (Chrome, Edge) : « Lier un dossier ». Le dossier (handle dans IndexedDB `quotidien-sauvegarde`) est commun aux 4 apps ; chaque app y réécrit `quotidien-<app>.json` à l'ouverture et quand on quitte la page. Aucun fichier n'est supprimé.
+- Cell : « Sauvegarder vers… » ouvre la feuille de partage (Drive, Fichiers…), sinon téléchargement.
+- Rappel en haut de l'écran après 7 jours sans sauvegarde (compté depuis la première visite). Clé dérivée `quotidien-sauvegarde-<app>` : ne pas l'ajouter à `data-cles`.
+
 ## Clés localStorage
 
 | App | Clés |
