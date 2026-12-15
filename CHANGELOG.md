@@ -6,6 +6,12 @@
 - Cell : « Sauvegarder vers… » ouvre la feuille de partage du téléphone (Drive, Fichiers, courriel).
 - Le pied de page dit à quand remonte la dernière sauvegarde ; après 7 jours, un rappel paraît en haut (« Plus tard » le cache pour la journée).
 
+## 2026-12-15 : date de séance dans Recettes
+
+- Onglet Cuisson en lot : « Date de ta séance ». La date prévue paraît dans Ma semaine et dans la vue d'ensemble de l'accueil.
+- « Séance faite » (ou la fin de la séance dictée) inscrit la séance au calendrier avec ses recettes ; « Annuler » le jour même. Liste des dernières séances.
+- Une date prévue dépassée sans validation paraît « en retard » sur aujourd'hui dans la vue d'ensemble.
+
 ## 2026-12-15 : objectifs d'Activité physique
 
 - Section « Objectifs » : une séance prévue par jour de la semaine (Plancher, Séance A, Séance B, Combo ou Repos), réglée dans « Régler ma semaine ».

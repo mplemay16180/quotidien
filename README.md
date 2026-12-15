@@ -11,7 +11,7 @@ Quatre petites applications web pour faire rouler la maison. Chacune tient dans 
 | Activité physique | [activite-physique/](https://mplemay16180.github.io/quotidien/activite-physique/) | Séances guidées à la voix (yoga, rameur, renforcement) | Indigo et mauve |
 | Ménage | [menage/](https://mplemay16180.github.io/quotidien/menage/) | Tâches par fréquence, ce qui est dû aujourd'hui | Marine et bleu |
 
-La page d'accueil affiche aussi une **vue d'ensemble** (jour, semaine, mois) de Les affaires, du Ménage et d'Activité physique, en lecture seule : un clic ouvre l'app sur l'élément.
+La page d'accueil affiche aussi une **vue d'ensemble** (jour, semaine, mois) de Les affaires, du Ménage, d'Activité physique et de Recettes, en lecture seule : un clic ouvre l'app sur l'élément.
 
 ## Tes données
 

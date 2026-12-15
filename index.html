@@ -66,7 +66,7 @@
 (function(){
 "use strict";
 // Vue d'ensemble : lecture seule. Chaque app publie son resume (cle quotidien-apercu-<app>) a chaque ouverture.
-var APPS=[["les-affaires","Les affaires","les-affaires/","#8dbb72"],["menage","Ménage","menage/","#3d8fe0"],["activite-physique","Activité physique","activite-physique/","#5b4bb5"]];
+var APPS=[["les-affaires","Les affaires","les-affaires/","#8dbb72"],["menage","Ménage","menage/","#3d8fe0"],["activite-physique","Activité physique","activite-physique/","#5b4bb5"],["recettes","Recettes","recettes/","#9c2238"]];
 var JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"], MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function pad(n){ return (n<10?"0":"")+n; }
 function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
@@ -134,7 +134,7 @@ function render(){
   h+='<div class="nav"><button data-pas="-1" aria-label="Période précédente">‹</button><span class="titre">'+esc(titre())+'</span><button data-pas="1" aria-label="Période suivante">›</button></div>';
   if(!sources.length) h+='<p class="vide">Ouvre Les affaires ou le Ménage une fois pour voir ton calendrier ici.</p>';
   else h+= mode==="jour" ? vueJour() : mode==="semaine" ? vueSemaine() : vueMois();
-  if(sources.length && manquantes.length) h+='<p class="avis">Ouvre '+manquantes.join(" et ")+' une fois pour l\'ajouter à la vue.</p>';
+  if(sources.length && manquantes.length) h+='<p class="avis">Ouvre '+(manquantes.length>1?manquantes.slice(0,-1).join(", ")+" et "+manquantes[manquantes.length-1]:manquantes[0])+' une fois pour '+(manquantes.length>1?"les ajouter":"l\'ajouter")+' à la vue.</p>';
   vue.innerHTML=h;
 }
 vue.addEventListener("click",function(ev){

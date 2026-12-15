@@ -1078,6 +1078,7 @@ window.MODS.recettes={css:"\n:host {\n  /* Outil de cuisine en lot : choisir ses
     const box = $("weekList"); box.innerHTML = "";
     const sel = state.sel.map(byId).filter(Boolean);
     $("weekBtns").classList.toggle("hidden", !sel.length);
+    if (state.seance) { const p = document.createElement("p"); p.className = "wkdate"; p.textContent = "Séance prévue : " + dateLongue(state.seance); box.appendChild(p); }
     if (!sel.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = "Rien de choisi pour l'instant. Coche des recettes dans ta banque ou dans les nouvelles, plus bas."; box.appendChild(p); return; }
     sel.forEach(r => {
       const row = document.createElement("div"); row.className = "wk"; row.style.setProperty("--c", CAT_COLOR[r.cat]);
@@ -1105,7 +1106,8 @@ window.MODS.recettes={css:"\n:host {\n  /* Outil de cuisine en lot : choisir ses
       '.gcard p{margin:0;font-size:1.45rem;line-height:1.35}.gcard .gcount{font-size:1.05rem;color:var(--muted);font-variant-numeric:tabular-nums}' +
       '.gnext{min-height:116px;font-size:1.45rem;border-radius:18px;width:100%}' +
       '.grow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grow .btn{min-height:64px;padding:8px 4px}' +
-      '.gopt{display:flex;gap:10px;align-items:center}.gopt input{width:24px;height:24px;accent-color:var(--accent);flex:none}';
+      '.gopt{display:flex;gap:10px;align-items:center}.gopt input{width:24px;height:24px;accent-color:var(--accent);flex:none}' +
+      '.trow.vise{outline:3px solid var(--accent);outline-offset:3px}.wkdate{margin:8px 0 0;font-weight:700}';
     doc.appendChild(st);
     const h = doc.querySelector("#main header"); if (!h) return;
     h.classList.add("hero");
@@ -1278,6 +1280,7 @@ window.MODS.recettes={css:"\n:host {\n  /* Outil de cuisine en lot : choisir ses
   function guideEnd(cut) {
     guide.on = false; wake(false);
     try { useSession(true); } catch (e) {}
+    try { validerSeance(true); } catch (e) {}
     say("Bravo, la cuisson est terminée. Il reste à portionner et à congeler.", cut);
     $("gProg").textContent = "Terminé"; $("gJob").textContent = "Bravo"; 
     $("gText").textContent = "La cuisson est terminée. Il reste à portionner et à congeler : la liste est à l'étape 3 de l'onglet.";
@@ -1542,10 +1545,78 @@ window.MODS.recettes={css:"\n:host {\n  /* Outil de cuisine en lot : choisir ses
     $("invUse").addEventListener("click", () => useSession(false));
     syncMat();
   })();
+  // ---------- Seance prevue et journal (vue d'ensemble de l'accueil) ----------
+  // state.seance = date prevue (AAAA-MM-JJ) ; state.seances = [{d, r:[noms], p:date prevue}], ajoute par « Seance faite »
+  // ou a la fin de la seance dictee. Rien de neuf a exporter : tout vit dans recettes-etat.
+  const pad2 = (n) => (n < 10 ? "0" : "") + n;
+  const ymdOf = (d) => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  const auj = () => ymdOf(new Date());
+  const dateLongue = (s) => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString("fr-CA", { weekday: "long", day: "numeric", month: "long" }); };
+  if (!Array.isArray(state.seances)) state.seances = [];
+  if (typeof state.seance !== "string") state.seance = "";
+  const voirSeance = decodeURIComponent((location.search.match(/[?&]voir=([^&]+)/) || [])[1] || "");
+  (function () {
+    const pn = document.createElement("div"); pn.className = "panel trow"; pn.id = "seancePanel"; pn.style.marginBottom = "12px";
+    pn.innerHTML = '<h2>Date de ta séance</h2><p class="note">Elle paraît dans la vue d\'ensemble de Quotidien. Une fois la séance faite, elle s\'inscrit au calendrier.</p>' +
+      '<div class="row" style="align-items:center"><label for="seanceDate">Prévue le</label><input type="date" id="seanceDate" style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font:inherit">' +
+      '<button class="btn primary" id="seanceFaite">Séance faite</button></div><p class="note" id="seanceMsg"></p><div id="seanceJournal"></div>';
+    $("pane-cuisson").insertBefore(pn, $("pane-cuisson").firstChild);
+    $("seanceDate").addEventListener("change", (e) => { state.seance = e.target.value || ""; save(); renderSeance(); renderWeek(); });
+    $("seanceFaite").addEventListener("click", () => validerSeance(false));
+  })();
+  function validerSeance(auto) {
+    const T0 = auj(), last = state.seances[state.seances.length - 1];
+    if (last && last.d === T0) { if (!auto) toast("Ta séance d'aujourd'hui est déjà inscrite."); return; }
+    const noms = state.sel.map(byId).filter(Boolean).map(r => r.name);
+    const vieux = ymdOf(new Date(Date.now() - 400 * 864e5));
+    state.seances = state.seances.filter(x => x.d >= vieux).concat({ d: T0, r: noms, p: state.seance });
+    state.seance = ""; save(); renderSeance(); renderWeek();
+    if (!auto) toast("Séance inscrite au calendrier. Bravo!");
+  }
+  function annulerSeance() {
+    const last = state.seances[state.seances.length - 1];
+    if (!last || last.d !== auj()) return;
+    state.seances.pop(); state.seance = last.p || ""; save(); renderSeance(); renderWeek();
+  }
+  function renderSeance() {
+    $("seanceDate").value = state.seance;
+    const T0 = auj(), last = state.seances[state.seances.length - 1], faite = last && last.d === T0;
+    $("seanceFaite").classList.toggle("hidden", !!faite);
+    const msg = $("seanceMsg"); msg.textContent = "";
+    if (faite) {
+      msg.textContent = "Séance d'aujourd'hui inscrite. ";
+      const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.textContent = "Annuler"; b.addEventListener("click", annulerSeance); msg.appendChild(b);
+    } else if (state.seance && state.seance < T0) msg.textContent = "La date prévue est passée : change-la, ou clique « Séance faite » si c'est fait.";
+    const box = $("seanceJournal"); box.innerHTML = "";
+    const tri = state.seances.slice().reverse(), lignes = tri.slice(0, 5).concat(tri.slice(5).filter(x => "s-" + x.d === voirSeance));
+    if (lignes.length) { const h = document.createElement("h3"); h.textContent = "Dernières séances"; h.style.cssText = "font-family:var(--body);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700;margin:8px 0 2px"; box.appendChild(h); }
+    lignes.forEach(x => {
+      const d = document.createElement("div"); d.className = "item trow" + ("s-" + x.d === voirSeance ? " vise" : "");
+      d.innerHTML = "<span style=\"flex:1\"><b></b><br><small class=\"note\"></small></span>";
+      d.querySelector("b").textContent = dateLongue(x.d);
+      d.querySelector("small").textContent = x.r.length ? x.r.join(", ") : "Recettes non notées";
+      box.appendChild(d);
+    });
+    publierApercu();
+  }
+  // Resume pour l'accueil (cle derivee, non exportee) : seances faites sur 92 jours et seance prevue
+  function publierApercu() {
+    const debut = ymdOf(new Date(Date.now() - 92 * 864e5)), items = [];
+    state.seances.forEach(x => { if (x.d >= debut) items.push({ d: x.d, t: "Cuisine en lot" + (x.r.length ? " (" + x.r.length + " recettes)" : ""), id: "s-" + x.d, fait: true }); });
+    if (state.seance) items.push({ d: state.seance, t: "Cuisine en lot", id: "prevue", fait: false });
+    try { localStorage.setItem("quotidien-apercu-recettes", JSON.stringify({ app: "recettes", nom: "Recettes", lien: "recettes/", couleur: "#9c2238", genere: new Date().toISOString(), items: items })); } catch (e) {}
+  }
+
   function renderInv() { renderStock(); renderReport(); renderMat(); }
 
-  function renderAll() { renderSpecials(); renderSummary(); renderWeek(); renderCards(); renderList(); renderPlan(); renderInv(); }
+  function renderAll() { renderSpecials(); renderSummary(); renderWeek(); renderCards(); renderList(); renderPlan(); renderInv(); renderSeance(); }
   fillIngredientSelect(); renderAll(); setTab(state.tab || "recettes");
+  // Lien depuis la vue d'ensemble : ?voir= ouvre la cuisson en lot et met la seance en evidence
+  if (voirSeance) {
+    setTab("cuisson");
+    const v = doc.querySelector(".trow.vise") || $("seancePanel"); v.classList.add("vise");
+    setTimeout(() => v.scrollIntoView({ block: "center" }), 50);
+  }
   if (api) api.redraw = function () { syncMat(); renderAll(); };
 })();
 }};

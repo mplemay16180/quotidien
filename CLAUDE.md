@@ -30,7 +30,7 @@ Dépôt **public** publié sur GitHub Pages (https://mplemay16180.github.io/quot
 | Les affaires | `ma-liste-v1` (+ résumé `quotidien-apercu-les-affaires`) |
 | Ménage | `mon-menage-v1` (+ résumé `quotidien-apercu-menage`) |
 | Activité physique | `minuteur-prefs`, `activite-objectifs-v1` (+ résumé `quotidien-apercu-activite-physique`) |
-| Recettes | `recettes-donnees-v1`, `recettes-etat`, `recettes-speciaux` (lit aussi `minuteur-prefs` pour la voix) |
+| Recettes | `recettes-donnees-v1`, `recettes-etat`, `recettes-speciaux` (+ résumé `quotidien-apercu-recettes` ; lit aussi `minuteur-prefs` pour la voix) |
 
 ## Avant de pousser
 
