@@ -44,6 +44,11 @@ Champs : `id`, `perso` (facultatif, `true` pour une recette maison, jamais retir
 
 Écrire `batch.parts` pour toute nouvelle recette, en gardant `prep` (résumé en une ligne). Pour qu'une recette partage le riz unique, ajouter son id à `RICE_SIDE`.
 
+## Séance prévue et vue d'ensemble
+
+- Dans `recettes-etat` : `seance` (date prévue, AAAA-MM-JJ) et `seances` (`[{d, r: [noms], p: date prévue}]`, gardé 400 jours). `validerSeance()` est appelée par « Séance faite » et par `guideEnd()` ; `annulerSeance()` retire l'entrée du jour et remet la date prévue.
+- `publierApercu()` écrit `quotidien-apercu-recettes` (séances faites sur 92 jours, id `s-<date>`, et la séance prévue, id `prevue`, sans tag : elle peut paraître en retard). `?voir=` ouvre Cuisson en lot et met la séance en évidence.
+
 ## Notes techniques
 
 - Blocs : `recettes-plus` (en-tête), `<style id="css">` (fond d'écran : `--recettes-bg` pointe vers `recettes/fond.jpg`, une photo de plats), `<script id="mod">` (`window.MODS.recettes` : `css`, `html`, `init(doc, api)`, monté dans un shadow root sur `#host`), `<script id="app">` (l'hôte : fournit `api.rec()` et `api.save()`).
