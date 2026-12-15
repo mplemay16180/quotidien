@@ -6,7 +6,7 @@ Quatre petites applications web pour faire rouler la maison. Chacune tient dans 
 
 | Application | Lien | Ce qu'elle fait | Thème |
 | --- | --- | --- | --- |
-| Les affaires | [les-affaires/](https://mplemay16180.github.io/quotidien/les-affaires/) | Registre d'actions : catégories, suivis « en attente », récurrences, historique | Vert émeraude |
+| Les affaires | [les-affaires/](https://mplemay16180.github.io/quotidien/les-affaires/) | Registre d'actions : catégories, suivis « en attente », récurrences, historique | Vert sauge, fond pastel |
 | Recettes | [recettes/](https://mplemay16180.github.io/quotidien/recettes/) | Cuisine en lot : banque de recettes, épicerie, séance dictée, inventaire | Bordeaux |
 | Activité physique | [activite-physique/](https://mplemay16180.github.io/quotidien/activite-physique/) | Séances guidées à la voix (yoga, rameur, renforcement) | Indigo et mauve |
 | Ménage | [menage/](https://mplemay16180.github.io/quotidien/menage/) | Tâches par fréquence, ce qui est dû aujourd'hui | Marine et bleu |
@@ -23,7 +23,9 @@ Quatre petites applications web pour faire rouler la maison. Chacune tient dans 
 ```
 quotidien/
 ├── index.html                  Page d'accueil (liens vers les 4 apps)
-├── les-affaires/index.html
+├── les-affaires/
+│   ├── index.html
+│   └── fond.jpg                Photo de fond
 ├── recettes/index.html
 ├── activite-physique/
 │   ├── index.html

@@ -6,6 +6,7 @@
 - Récurrence personnalisée : aux N semaines, le X du mois, le Ne jour du mois (ex. 2e lundi, dernier vendredi), aux N mois.
 - Modes : des actions liées à un mode (ex. Remplacement) restent cachées tant que le mode est éteint.
 - « Plus d'options » dans le formulaire d'ajout : les mêmes réglages que « Modifier », dès la création.
+- Nouveau look : thème clair pastel, vert sauge, fond d'écran de bureau (`les-affaires/fond.jpg`).
 
 ## 2026-12-13 : Les affaires devient un registre d'actions
 

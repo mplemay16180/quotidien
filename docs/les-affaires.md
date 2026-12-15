@@ -1,6 +1,6 @@
 # Les affaires
 
-Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui reviennent. Thème vert émeraude.
+Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui reviennent. Thème clair pastel, vert sauge, sur une photo de bureau (`fond.jpg`).
 
 ## Ce que la page fait
 
@@ -22,4 +22,4 @@ Un registre d'actions : choses à faire, suivis auprès des autres, tâches qui 
 - Codes de récurrence : `Nj`, `Ns`, `Nm` (jours, semaines, mois), `mdX[/N]` (le X du mois, aux N mois), `mR-J[/N]` (le R-ième jour J du mois, R 5 = dernier, J 0 dimanche à 6 samedi). Fonctions `parseRec`, `nextDate`, `recLabel`. Une action sans `c` compte comme Divers.
 - Catégories : tableau `CATS` (`[id, nom, couleur]`) ; récurrences : `RECS`. Pour ajouter ou renommer une catégorie, modifier `CATS` sans changer les id existants.
 - Changer l'article : remplacer la ligne `<script id="article" type="application/json">{"t":"titre","u":"https://...","d":"AAAA-MM-JJ"}</script>`.
-- Couleurs : jetons dans `:root` (`--accent` émeraude `#34c793`). Le fond flou (`--fond`) est teinté vers le vert par `hue-rotate` sur `body::before`.
+- Couleurs : jetons dans `:root` (`--accent` sauge `#8dbb72` pour les boutons, `--accent-fonce` `#4c7a3c` pour le texte). Fond d'écran : `les-affaires/fond.jpg` (variable `--fond`) ; pour le changer, remplacer ce fichier.
