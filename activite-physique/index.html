@@ -79,6 +79,25 @@ select { background: var(--solid); border: 1px solid var(--line); border-radius:
 .note { color: var(--muted); font-size: 0.85rem; margin: 0; }
 .see-moves { width: 100%; padding: 14px; text-align: center; font-weight: 700; }
 
+/* Objectifs : la semaine prévue, sans rappel. Une séance prévue non faite reste pâlie, jamais « en retard ». */
+.semaine { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.jour { display: grid; justify-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; border: 1px solid var(--line); background: rgba(23, 18, 58, 0.45); text-align: center; font-size: 0.78rem; line-height: 1.2; }
+.jour b { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.jour span { font-family: var(--display); font-weight: 700; font-size: 1.05rem; }
+.jour i { font-style: normal; min-height: 2.4em; display: grid; place-items: center; }
+.jour.auj { border-color: var(--prep); }
+.jour.fait { background: var(--work); color: var(--ink); border-color: var(--work); }
+.jour.fait b { color: var(--ink); }
+.jour.manque { opacity: 0.45; }
+.jour.repos i { color: var(--muted); }
+.auj-ligne { margin: 0; }
+.plan-jours { display: grid; gap: 8px; margin-top: 10px; }
+.plan-jours label { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; gap: 8px; }
+details summary { cursor: pointer; font-weight: 700; }
+.journal { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.journal li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 10px; font-size: 0.92rem; }
+.journal li span { color: var(--muted); }
+.trow.vise { outline: 3px solid var(--prep); outline-offset: 2px; }
 /* Séance */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .top .title { font-family: var(--display); font-weight: 700; font-size: 1.1rem; }
@@ -175,6 +194,18 @@ select { background: var(--solid); border: 1px solid var(--line); border-radius:
 
   <div class="sessions" id="list"></div>
 
+  <section class="panel" id="objectifs" aria-labelledby="h-obj">
+    <h2 id="h-obj">Objectifs</h2>
+    <div class="semaine" id="semaine"></div>
+    <div class="row"><p class="auj-ligne" id="aujLigne"></p><button class="btn" id="noter" hidden></button></div>
+    <details id="planBox">
+      <summary>Régler ma semaine</summary>
+      <p class="note">Une séance par jour. Pas de rappel : tu la vois ici et dans la vue d'ensemble de Quotidien.</p>
+      <div class="plan-jours" id="planJours"></div>
+    </details>
+    <h3 class="note">Dernières séances</h3>
+    <ul class="journal" id="journal"></ul>
+  </section>
   <button class="btn see-moves" id="seeMoves">Voir les mouvements illustrés</button>
 
   <section class="panel" aria-labelledby="h-combo">
@@ -900,6 +931,7 @@ window.FIG = (function () {
     vb.setAttribute("aria-pressed", String(prefs.voiceOn));
     vb.textContent = prefs.voiceOn ? "Voix activée" : "Voix désactivée";
     $("rateSel").value = String(prefs.rate);
+    renderObjectifs();
   }
   $("voiceOn").addEventListener("click", () => { prefs.voiceOn = !prefs.voiceOn; savePrefs(); renderHome(); });
   $("testVoice").addEventListener("click", () => {
@@ -914,6 +946,96 @@ window.FIG = (function () {
   });
   voiceSel.addEventListener("change", () => { prefs.voiceName = voiceSel.value; savePrefs(); });
   $("rateSel").addEventListener("change", (e) => { prefs.rate = Number(e.target.value); savePrefs(); });
+
+  // ---------- Objectifs et journal ----------
+  // Cle activite-objectifs-v1 : plan[jour de la semaine, 0 = dimanche] = id de seance ou "repos";
+  // hist = [[date, id de seance, minutes]], ecrit a la fin d'une seance guidee (ou par « Noter faite »).
+  const OBJ_KEY = "activite-objectifs-v1";
+  const NOMS = { plancher: "Plancher", a: "Séance A", b: "Séance B", combo: "Combo", repos: "Repos" };
+  const JOURS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
+  const JOURS_LONGS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const obj = { plan: ["repos", "repos", "repos", "repos", "repos", "repos", "repos"], hist: [] };
+  try { Object.assign(obj, JSON.parse(localStorage.getItem(OBJ_KEY) || "{}")); } catch (e) {}
+  if (!Array.isArray(obj.plan) || obj.plan.length !== 7) obj.plan = ["repos", "repos", "repos", "repos", "repos", "repos", "repos"];
+  if (!Array.isArray(obj.hist)) obj.hist = [];
+  function saveObj() { try { localStorage.setItem(OBJ_KEY, JSON.stringify(obj)); } catch (e) {} }
+  const pad = (n) => (n < 10 ? "0" : "") + n;
+  const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parseD = (s) => { const p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
+  const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const today = () => ymd(new Date());
+  const prevu = (date) => obj.plan[parseD(date).getDay()];
+  const faite = (date, id) => obj.hist.some(h => h[0] === date && h[1] === id);
+  function noter(id, mins) {
+    const vieux = addDays(today(), -400);
+    obj.hist = obj.hist.filter(h => h[0] >= vieux);
+    obj.hist.push([today(), id, mins]);
+    saveObj();
+  }
+  const voir = decodeURIComponent((location.search.match(/[?&]voir=([^&]+)/) || [])[1] || "");
+
+  function renderObjectifs() {
+    const T0 = today(), lundi = addDays(T0, -((parseD(T0).getDay() + 6) % 7));
+    const sem = $("semaine"); sem.innerHTML = "";
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(lundi, i), p = prevu(d), fait = p !== "repos" && faite(d, p);
+      const c = document.createElement("div");
+      c.className = "jour trow" + (d === T0 ? " auj" : "") + (p === "repos" ? " repos" : fait ? " fait" : d < T0 ? " manque" : "") + (d === voir ? " vise" : "");
+      c.innerHTML = "<b></b><span></span><i></i>";
+      c.querySelector("b").textContent = JOURS[parseD(d).getDay()];
+      c.querySelector("span").textContent = parseD(d).getDate();
+      c.querySelector("i").textContent = (fait ? "✓ " : "") + NOMS[p];
+      c.title = JOURS_LONGS[parseD(d).getDay()] + " : " + NOMS[p] + (fait ? ", faite" : "");
+      sem.appendChild(c);
+    }
+    const p = prevu(T0), nb = $("noter");
+    if (p === "repos") { $("aujLigne").textContent = "Aujourd'hui : repos."; nb.hidden = true; }
+    else if (faite(T0, p)) { $("aujLigne").textContent = "Aujourd'hui : " + NOMS[p] + ", faite."; nb.hidden = false; nb.textContent = "Annuler"; nb.dataset.act = "annuler"; }
+    else { $("aujLigne").textContent = "Aujourd'hui : " + NOMS[p] + "."; nb.hidden = false; nb.textContent = "Noter faite"; nb.dataset.act = "noter"; }
+    const pj = $("planJours"); pj.innerHTML = "";
+    [1, 2, 3, 4, 5, 6, 0].forEach(j => {
+      const l = document.createElement("label"), sel = document.createElement("select");
+      l.textContent = JOURS_LONGS[j].charAt(0).toUpperCase() + JOURS_LONGS[j].slice(1);
+      ["repos", "plancher", "a", "b", "combo"].forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = NOMS[id]; sel.appendChild(o); });
+      sel.value = obj.plan[j]; sel.dataset.jour = j;
+      l.appendChild(sel); pj.appendChild(l);
+    });
+    // Journal : les 8 dernieres seances, plus celles de la date visee si elle est plus ancienne
+    const tri = obj.hist.slice().sort((a, b) => (a[0] < b[0] ? 1 : -1));
+    const lignes = tri.slice(0, 8).concat(tri.slice(8).filter(h => h[0] === voir));
+    const jl = $("journal"); jl.innerHTML = "";
+    if (!lignes.length) { const li = document.createElement("li"); li.textContent = "Aucune séance notée pour l'instant."; jl.appendChild(li); }
+    lignes.forEach(h => {
+      const li = document.createElement("li");
+      li.className = "trow" + (h[0] === voir ? " vise" : "");
+      li.innerHTML = "<b></b><span></span>";
+      li.querySelector("b").textContent = NOMS[h[1]] || h[1];
+      li.querySelector("span").textContent = JOURS_LONGS[parseD(h[0]).getDay()] + " " + h[0] + (h[2] ? " · " + h[2] + " min" : "");
+      jl.appendChild(li);
+    });
+    publierApercu();
+  }
+  // Resume pour la vue d'ensemble de l'accueil (cle derivee, non exportee) : 92 jours avant et apres.
+  // Les seances prevues sont marquees « prévu » : jamais en retard, une seance manquee disparait simplement.
+  function publierApercu() {
+    const T0 = today(), debut = addDays(T0, -92), fin = addDays(T0, 92), items = [];
+    obj.hist.forEach(h => { if (h[0] >= debut) items.push({ d: h[0], t: NOMS[h[1]] || h[1], id: h[0], fait: true }); });
+    for (let d = T0; d <= fin; d = addDays(d, 1)) {
+      const p = prevu(d);
+      if (p !== "repos" && !faite(d, p)) items.push({ d: d, t: NOMS[p], id: d, fait: false, tag: "prévu" });
+    }
+    try { localStorage.setItem("quotidien-apercu-activite-physique", JSON.stringify({ app: "activite-physique", nom: "Activité physique", lien: "activite-physique/", couleur: "#5b4bb5", genere: new Date().toISOString(), items: items })); } catch (e) {}
+  }
+  $("planJours").addEventListener("change", (e) => { const j = e.target.dataset.jour; if (j === undefined) return; obj.plan[+j] = e.target.value; saveObj(); renderObjectifs(); });
+  $("noter").addEventListener("click", (e) => {
+    const T0 = today(), p = prevu(T0);
+    if (e.currentTarget.dataset.act === "annuler") {
+      // Retire la derniere entree du jour pour la seance prevue
+      for (let i = obj.hist.length - 1; i >= 0; i--) if (obj.hist[i][0] === T0 && obj.hist[i][1] === p) { obj.hist.splice(i, 1); break; }
+      saveObj();
+    } else noter(p, 0);
+    renderObjectifs();
+  });
 
   // ---------- Moteur de séance ----------
   const run = { active: false, session: null, idx: 0, phase: "work", endAt: 0, remaining: 0, total: 0, paused: false, timer: null, lastSec: null, startedAt: 0 };
@@ -1089,6 +1211,7 @@ window.FIG = (function () {
     const mins = Math.max(1, Math.round((Date.now() - run.startedAt) / 60000));
     $("doneText").textContent = run.session.name + " terminée.";
     $("doneTime").textContent = mins + " min";
+    noter(run.session.id, mins);
     show("done");
     speak("Well done, session complete! One more in the chain.");
   }
@@ -1149,8 +1272,10 @@ window.FIG = (function () {
   $("home2").addEventListener("click", () => { renderHome(); show("home"); });
 
   renderHome();
+  // Lien depuis la vue d'ensemble : ?voir=<date> montre les objectifs et met le jour en evidence
+  if (voir) { const v = document.querySelector(".trow.vise") || $("objectifs"); v.scrollIntoView({ block: "center" }); }
 })();
 </script>
-<script src="../commun/sauvegarde.js" data-app="activite-physique" data-cles="minuteur-prefs"></script>
+<script src="../commun/sauvegarde.js" data-app="activite-physique" data-cles="minuteur-prefs,activite-objectifs-v1"></script>
 </body>
 </html>
