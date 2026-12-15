@@ -1,5 +1,11 @@
 # Changements
 
+## 2026-12-15 : Les affaires (à faire), look énergie
+
+- Titre « Les affaires (à faire) ».
+- Une couleur vive par section (barre, titre, pastille de compte, cases) : Priorité rouge, En retard orange, Aujourd'hui jaune, 7 jours turquoise, Plus tard violet, Sans date gris, À garder en vue vert, En attente sarcelle.
+- Bouton « Ajouter » en dégradé mandarine-corail ; case cochée vert vif. Clair et sombre.
+
 ## 2026-12-15 : Les affaires, priorités, récurrences calendrier et modes
 
 - Priorité à 3 niveaux : Urgent (section « Priorité » en haut), Important (en tête de sa section), À garder en vue (section à part, bouton « J'y ai touché », remonte « à revoir » après 14 jours).
