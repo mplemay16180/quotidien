@@ -33,7 +33,7 @@ quotidien/
 │   ├── index.html
 │   └── fond.jpg                Photo de fond
 ├── menage/index.html
-├── commun/sauvegarde.js        Boutons Exporter / Importer, partagés par les 4 apps
+├── commun/sauvegarde.js        Exporter / Importer, dossier de sauvegarde, rappel : partagés par les 4 apps
 ├── docs/                       Une page par app + historique
 ├── CHANGELOG.md
 └── CLAUDE.md                   Consignes pour Claude quand il modifie le dépôt

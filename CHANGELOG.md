@@ -1,5 +1,11 @@
 # Changements
 
+## 2026-12-15 : sauvegarde vers un dossier (4 apps)
+
+- Ordinateur (Chrome, Edge) : « Lier un dossier de sauvegarde ». Choisi une fois, il sert aux 4 apps : chacune y écrit `quotidien-<app>.json` à l'ouverture et en quittant la page. Un dossier synchronisé (Google Drive pour ordinateur, OneDrive) donne une copie dans le nuage.
+- Cell : « Sauvegarder vers… » ouvre la feuille de partage du téléphone (Drive, Fichiers, courriel).
+- Le pied de page dit à quand remonte la dernière sauvegarde ; après 7 jours, un rappel paraît en haut (« Plus tard » le cache pour la journée).
+
 ## 2026-12-15 : date de séance dans Recettes
 
 - Onglet Cuisson en lot : « Date de ta séance ». La date prévue paraît dans Ma semaine et dans la vue d'ensemble de l'accueil.
