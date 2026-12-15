@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les affaires</title>
+<title>Les affaires (à faire)</title>
 <script id="article" type="application/json">{"t":"What's new in Power BI? November 2026 update","u":"https://learn.microsoft.com/en-us/power-bi/fundamentals/whats-new","d":"2026-12-13"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,6 +125,22 @@ button.accueil{background:transparent;cursor:pointer;float:none;margin:0}
 /* Fond d'écran : fond.jpg dans le dossier de l'app. Pour changer d'image, remplacer ce fichier. */
 :root{--fond:url("fond.jpg")}
 .accueil{display:inline-block;width:auto;align-self:flex-end;float:right;margin-left:12px;font-size:.8rem;font-weight:700;text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:5px 12px;opacity:.85;color:var(--text)}
+
+/* Look « energie » : une couleur vive par section, bouton d'action en degrade.
+   --sc = couleur de la section (barre, titre, pastille) ; en mode clair le titre est fonce pour le contraste. */
+:root{--accent:#ff7a3d;--accent-fonce:#d9531a;--ok:#22c55e;--ink:#1a0f08}
+:root[data-theme="sombre"]{--accent:#ff8a4c;--accent-fonce:#ffa36e;--ok:#4ade80;--alert:#ff5a6a}
+h1 .jeu{font-size:.55em;font-weight:700;color:var(--accent-fonce);white-space:nowrap}
+.btn.main{background:linear-gradient(135deg,#ff9a3d,#ff5e62);border:0;color:#fff;box-shadow:0 4px 14px rgba(255,94,98,.35)}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.card[class*=" s-"]{border-left:6px solid var(--sc);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 14%,var(--surface)),var(--surface) 60%)}
+.card[class*=" s-"] h2{color:color-mix(in srgb,var(--sc) 72%,#000)}
+:root[data-theme="sombre"] .card[class*=" s-"] h2{color:var(--sc)}
+.card[class*=" s-"] .count{background:var(--sc);color:#fff;border-radius:999px;padding:1px 9px}
+.card[class*=" s-"] .ck{border-color:var(--sc)}
+.card[class*=" s-"] .ck.on{border-color:var(--ok)}
+.s-urgent{--sc:#ff3d5a} .s-retard{--sc:#ff6a2b} .s-auj{--sc:#f5b400} .s-semaine{--sc:#14a8d6}
+.s-tard{--sc:#8b5cf6} .s-sansdate{--sc:#7c8a80} .s-garder{--sc:#16a34a} .s-attente{--sc:#0ea5a4}
 </style>
 </head>
 <body>
@@ -327,7 +343,7 @@ function render(){
   var late=reste.filter(function(x){ return x.d && x.d<TODAY; }).sort(byDate), now=reste.filter(function(x){ return x.d===TODAY; }).sort(byDate).concat(revoir);
   var week=reste.filter(function(x){ return x.d>TODAY && x.d<=wk; }).sort(byDate), later=reste.filter(function(x){ return x.d>wk; }).sort(byDate), free=reste.filter(function(x){ return !x.d; }).sort(byDate);
   var j=Math.floor(parse(TODAY).getTime()/864e5);
-  var h='<header class="hero"><div class="barre"><button class="accueil" data-theme="1" aria-label="Passer en mode '+(state.theme==="sombre"?"clair":"sombre")+'">'+(state.theme==="sombre"?"☀ Clair":"☾ Sombre")+'</button><a class="accueil" href="../">← Quotidien</a></div><p class="eyebrow">'+esc(longDate(TODAY))+'</p><h1>Les affaires</h1><p class="sub">'+esc(PENSEES[((j%PENSEES.length)+PENSEES.length)%PENSEES.length])+'</p></header>';
+  var h='<header class="hero"><div class="barre"><button class="accueil" data-theme="1" aria-label="Passer en mode '+(state.theme==="sombre"?"clair":"sombre")+'">'+(state.theme==="sombre"?"☀ Clair":"☾ Sombre")+'</button><a class="accueil" href="../">← Quotidien</a></div><p class="eyebrow">'+esc(longDate(TODAY))+'</p><h1>Les affaires <span class="jeu">(à faire)</span></h1><p class="sub">'+esc(PENSEES[((j%PENSEES.length)+PENSEES.length)%PENSEES.length])+'</p></header>';
   h+='<nav class="apps" aria-label="Mes applications">'+APPS.map(function(a){ return '<a class="'+a[3]+'" href="'+a[2]+'" ><b>'+a[0]+' ↗</b><small>'+a[1]+'</small></a>'; }).join("")+'</nav>';
   h+='<section class="card add"><h2>Ajouter une action</h2><div class="field"><label for="todo-t">Quoi</label><input id="todo-t" type="text" maxlength="160" placeholder="Ex. : rendez-vous au garage"></div>'
     + '<div class="addrow"><div class="field"><label for="todo-c">Catégorie</label><select id="todo-c">'+opts(CATS,state.lastCat)+'</select></div>'
@@ -343,7 +359,7 @@ function render(){
       return '<button class="chip mode'+(m.on?" on":"")+'" style="--t:#8cc3e0" data-mode="'+m.id+'" aria-pressed="'+m.on+'">'+(m.on?"● ":"○ ")+esc(m.nom)+' <span>'+nb+'</span></button>'
         + (utilise(m.id)?"":'<button class="chip mode del" style="--t:#8cc3e0" data-delmode="'+m.id+'" aria-label="Supprimer le mode '+esc(m.nom)+'">×</button>'); }).join("")+'</nav>';
   }
-  h+=group("Priorité",urgent,"alert urgent")+group("En retard",late,"alert")+group("Aujourd'hui",now)+group("Dans les 7 prochains jours",week)+group("Plus tard",later)+group("Sans date",free)+group("À garder en vue",garder,"garder")+group("En attente",attente,"attente");
+  h+=group("Priorité",urgent,"alert urgent s-urgent")+group("En retard",late,"alert s-retard")+group("Aujourd'hui",now,"s-auj")+group("Dans les 7 prochains jours",week,"s-semaine")+group("Plus tard",later,"s-tard")+group("Sans date",free,"s-sansdate")+group("À garder en vue",garder,"garder s-garder")+group("En attente",attente,"attente s-attente");
   if(!open.length) h+='<section class="card"><p class="sub">'+(filtre==="tout"?"Rien à faire pour l'instant. Ajoute ce qui te trotte dans la tête, ça libère de la place.":"Rien d'ouvert dans cette catégorie.")+'</p></section>';
   if(done.length) h+='<details class="card fold" id="hist"'+(histOpen?" open":"")+'><summary>Historique <span class="count">'+done.length+'</span></summary>'
     + '<div class="field"><label for="hist-q">Rechercher</label><input id="hist-q" type="search" placeholder="Ex. : pneus" value="'+esc(q)+'"></div>'
