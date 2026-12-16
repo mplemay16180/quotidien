@@ -202,7 +202,7 @@
     if (dossierPossible) {
       if (!dossier) pied.appendChild(bouton("Lier un dossier de sauvegarde", lierDossier));
       else {
-        if (etatDossier === "pause" || etatDossier === "erreur") pied.appendChild(bouton("Reprendre la sauvegarde", reprendre));
+        if (etatDossier === "pause" || etatDossier === "erreur") pied.appendChild(bouton("Réactiver la copie", reprendre));
         else pied.appendChild(bouton("Sauvegarder maintenant", sauverMaintenant));
         pied.appendChild(bouton("Délier", delier));
       }
@@ -223,7 +223,7 @@
     rappel.innerHTML = "";
     var b = document.createElement("b"); b.textContent = texteDerniere() + " Une copie te protège si le navigateur s'efface.";
     rappel.appendChild(b);
-    if (dossier) rappel.appendChild(bouton("Reprendre la sauvegarde", reprendre, "q-go"));
+    if (dossier) rappel.appendChild(bouton("Réactiver la copie", reprendre, "q-go"));
     else rappel.appendChild(bouton(dossierPossible ? "Lier un dossier" : "Sauvegarder vers…", dossierPossible ? lierDossier : partager, "q-go"));
     rappel.appendChild(bouton("Plus tard", function () {
       var x = suivi(); x.plusTard = auj;
