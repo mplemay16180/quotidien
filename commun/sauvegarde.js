@@ -173,23 +173,23 @@
 
   function texteDerniere() {
     var s = suivi();
-    if (!s.d) return "Jamais sauvegardé.";
+    if (!s.d) return "Aucune copie pour l'instant.";
     var n = joursDepuis(s.d);
-    return "Dernière sauvegarde : " + (n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours") + ".";
+    return "Dernière copie : " + (n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours") + ".";
   }
   function afficher() {
     pied.innerHTML = "";
+    // Une seule phrase d'etat : ou sont les donnees, et quand date la derniere copie hors du navigateur
     var info = document.createElement("span");
-    info.textContent = "Tes données restent dans ce navigateur. " + texteDerniere();
+    var copie = texteDerniere();
+    info.textContent = !(dossierPossible && dossier) ? "Tes données sont dans ce navigateur seulement. " + copie
+      : etatDossier === "pause" ? "Copie dans le dossier « " + dossier.name + " » en pause : le navigateur redemande ta permission. " + copie
+      : etatDossier === "erreur" ? "Copie dans le dossier « " + dossier.name + " » impossible : l'écriture a échoué. " + copie
+      : "Tes données sont dans ce navigateur, avec une copie automatique dans le dossier « " + dossier.name + " ». " + copie;
     pied.appendChild(info);
     if (dossierPossible) {
       if (!dossier) pied.appendChild(bouton("Lier un dossier de sauvegarde", lierDossier));
       else {
-        var d = document.createElement("span");
-        d.textContent = etatDossier === "pause" ? "Dossier « " + dossier.name + " » : le navigateur demande ta permission de nouveau."
-          : etatDossier === "erreur" ? "Dossier « " + dossier.name + " » : l'écriture a échoué."
-          : "Sauvegarde automatique dans le dossier « " + dossier.name + " ».";
-        pied.appendChild(d);
         if (etatDossier === "pause" || etatDossier === "erreur") pied.appendChild(bouton("Reprendre la sauvegarde", reprendre));
         else pied.appendChild(bouton("Sauvegarder maintenant", ecrireDossier));
         pied.appendChild(bouton("Délier", delier));
