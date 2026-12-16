@@ -31,8 +31,9 @@
     return Math.round((t - d) / 864e5);
   }
   function suivi() { try { return JSON.parse(localStorage.getItem(CLE_SUIVI)) || {}; } catch (e) { return {}; } }
+  function heure() { var t = new Date(); return t.getHours() + " h " + String(t.getMinutes()).padStart(2, "0"); }
   function noterSauvegarde() {
-    var s = suivi(); s.d = aujourdhui(); delete s.plusTard;
+    var s = suivi(); s.d = aujourdhui(); s.h = heure(); delete s.plusTard;
     try { localStorage.setItem(CLE_SUIVI, JSON.stringify(s)); } catch (e) {}
     afficher();
   }
@@ -123,6 +124,16 @@
     }).catch(function () { etatDossier = "erreur"; afficher(); return false; });
   }
   var etatDossier = ""; // "", "ok", "pause" (permission a redonner), "erreur"
+  // Bouton « Sauvegarder maintenant » : message de confirmation visible quelques secondes
+  var confirmation = "", confT = 0;
+  function sauverMaintenant(e) {
+    var b = e.currentTarget; b.disabled = true; b.textContent = "Sauvegarde…";
+    ecrireDossier().then(function (ok) {
+      confirmation = ok ? "✓ Copie enregistrée dans « " + dossier.name + " » à " + heure() + "." : "";
+      afficher(); clearTimeout(confT);
+      confT = setTimeout(function () { confirmation = ""; afficher(); }, 5000);
+    });
+  }
   function lierDossier() {
     window.showDirectoryPicker({ id: "quotidien", mode: "readwrite" }).then(function (h) {
       dossier = h;
@@ -153,7 +164,7 @@
     "padding:24px 16px 110px;font:13px/1.4 system-ui,sans-serif;color:#e6e3df;opacity:.8}" +
     ".q-sauvegarde button,.q-rappel button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;" +
     "border-radius:999px;padding:6px 14px;cursor:pointer}" +
-    ".q-sauvegarde span{flex-basis:100%;text-align:center}" +
+    ".q-sauvegarde span{flex-basis:100%;text-align:center}.q-sauvegarde .q-ok{font-weight:700;color:#7fd6a0;opacity:1}" +
     ".q-rappel{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:1000;display:flex;flex-wrap:wrap;gap:8px;" +
     "align-items:center;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:10px 14px;border-radius:16px;" +
     "background:#2b2233;color:#fff;font:14px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35)}" +
@@ -175,7 +186,7 @@
     var s = suivi();
     if (!s.d) return "Aucune copie pour l'instant.";
     var n = joursDepuis(s.d);
-    return "Dernière copie : " + (n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours") + ".";
+    return "Dernière copie : " + (n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : "il y a " + n + " jours") + (s.h && n <= 1 ? " à " + s.h : "") + ".";
   }
   function afficher() {
     pied.innerHTML = "";
@@ -187,11 +198,12 @@
       : etatDossier === "erreur" ? "Copie dans le dossier « " + dossier.name + " » impossible : l'écriture a échoué. " + copie
       : "Tes données sont dans ce navigateur, avec une copie automatique dans le dossier « " + dossier.name + " ». " + copie;
     pied.appendChild(info);
+    if (confirmation) { var ok = document.createElement("span"); ok.className = "q-ok"; ok.setAttribute("role", "status"); ok.textContent = confirmation; pied.appendChild(ok); }
     if (dossierPossible) {
       if (!dossier) pied.appendChild(bouton("Lier un dossier de sauvegarde", lierDossier));
       else {
         if (etatDossier === "pause" || etatDossier === "erreur") pied.appendChild(bouton("Reprendre la sauvegarde", reprendre));
-        else pied.appendChild(bouton("Sauvegarder maintenant", ecrireDossier));
+        else pied.appendChild(bouton("Sauvegarder maintenant", sauverMaintenant));
         pied.appendChild(bouton("Délier", delier));
       }
     } else pied.appendChild(bouton("Sauvegarder vers…", partager));
